@@ -1,0 +1,65 @@
+{
+  "format_on_save": "on",
+  "prettier": { "allowed": false },
+  "lsp": {
+    "oxlint": {
+      "initialization_options": {
+        "settings": {
+          "run": "onType",
+          "fixKind": "safe_fix"
+        }
+      }
+    },
+    "oxfmt": {
+      "initialization_options": {
+        "settings": {
+          "fmt.disableNestedConfig": true,
+          "run": "onSave"
+        }
+      }
+    }
+  },
+  "formatter": [{ "language_server": { "name": "oxfmt" } }],
+  "languages": {
+    "JavaScript": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "language_servers": [
+        "...",
+        "!vtsls",
+        "!typescript-language-server",
+        "!eslint",
+        "!tailwindcss-language-server"
+      ]
+    },
+    "JSX": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "language_servers": [
+        "...",
+        "!vtsls",
+        "!typescript-language-server",
+        "!eslint",
+        "!tailwindcss-language-server"
+      ]
+    },
+    "TypeScript": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "language_servers": [
+        "...",
+        "!vtsls",
+        "!typescript-language-server",
+        "!eslint",
+        "!tailwindcss-language-server"
+      ]
+    },
+    "TSX": {
+      "code_actions_on_format": { "source.fixAll.oxc": true },
+      "language_servers": [
+        "...",
+        "!vtsls",
+        "!typescript-language-server",
+        "!eslint",
+        "!tailwindcss-language-server"
+      ]
+    }
+  }
+}

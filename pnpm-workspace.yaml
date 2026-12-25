@@ -1,0 +1,11 @@
+overrides:
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vitest@*: 5.1.2
+
+allowBuilds:
+  lefthook: true
+
+minimumReleaseAgeExclude:
+  - "@iivanpopov/lefthook@0.1.0"
+  - "@iivanpopov/oxfmt@0.1.0"
+  - "@iivanpopov/oxlint@0.1.2"
