@@ -5,7 +5,11 @@ import { defineConfig } from "vite-plus"
 
 export default defineConfig({
   plugins: [svelte()],
+  resolve: {
+    conditions: ["browser"],
+  },
   test: {
+    environment: "jsdom",
     include: ["src/**/*.test.ts"],
   },
   fmt: oxfmt(),

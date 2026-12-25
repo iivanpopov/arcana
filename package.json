@@ -1,6 +1,6 @@
 {
   "name": "@iivanpopov/arcana",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Class-based Svelte 5 rune utilities",
   "keywords": [
     "field",
@@ -49,6 +49,7 @@
     "@iivanpopov/oxfmt": "^0.1.0",
     "@iivanpopov/oxlint": "^0.1.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "jsdom": "^31.3.0",
     "lefthook": "^2.3.3",
     "svelte": "^5.63.0",
     "typescript": "^6.0.3",

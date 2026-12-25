@@ -1,4 +1,5 @@
 import type { Attachment } from "svelte/attachments"
+import { untrack } from "svelte"
 
 export interface StandardSchemaIssue {
   readonly message: string
@@ -108,14 +109,15 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
   }
 
   set value(nextValue: TValue) {
-    if (Object.is(this.#value, nextValue)) return
+    const currentValue = untrack(() => this.#value)
+    if (Object.is(currentValue, nextValue)) return
 
     this.#value = nextValue
     this.#cancelValidation()
 
     const shouldValidate =
       this.#validateOn === "change" ||
-      (this.#revalidateOn === "change" && (this.#hasValidated || this.isInvalid))
+      (this.#revalidateOn === "change" && (this.#hasValidated || untrack(() => this.isInvalid)))
 
     if (shouldValidate) {
       void this.validate()
@@ -254,7 +256,7 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
   }
 
   clearError() {
-    if (this.isInvalid) this.#errors = []
+    if (untrack(() => this.isInvalid)) this.#errors = []
   }
 
   touch() {
@@ -262,7 +264,7 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
   }
 
   reset(nextValue?: TValue) {
-    const target = arguments.length > 0 ? (nextValue as TValue) : this.#initialValue
+    const target = arguments.length > 0 ? (nextValue as TValue) : untrack(() => this.#initialValue)
     this.#cancelValidation()
     this.#initialValue = target
     this.#value = target
@@ -272,11 +274,12 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
   }
 
   focus(options?: FocusOptions) {
+    const el = untrack(() => this.el)
     if (options) {
-      this.el?.focus(options)
+      el?.focus(options)
       return
     }
-    this.el?.focus()
+    el?.focus()
   }
 
   #cancelValidation() {

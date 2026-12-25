@@ -1,3 +1,4 @@
+import { flushSync } from "svelte"
 import * as v from "valibot"
 import { describe, expect, it, vi } from "vite-plus/test"
 
@@ -536,4 +537,34 @@ it("Should reset isValidating and propagate unexpected validator errors", async 
 
   await expect(field.validate()).rejects.toThrow("Network failure")
   expect(field.isValidating).toBe(false)
+})
+
+it("Should not track reactive state when calling reset inside $effect", () => {
+  let source = $state("Alpha")
+  const field = new Field()
+  let effectRuns = 0
+
+  const cleanup = $effect.root(() => {
+    $effect(() => {
+      effectRuns += 1
+      field.reset(source)
+    })
+  })
+
+  flushSync()
+  expect(effectRuns).toBe(1)
+  expect(field.value).toBe("Alpha")
+
+  field.setError("Already taken")
+  flushSync()
+  expect(effectRuns).toBe(1)
+  expect(field.error).toBe("Already taken")
+
+  source = "Beta"
+  flushSync()
+  expect(effectRuns).toBe(2)
+  expect(field.value).toBe("Beta")
+  expect(field.error).toBeUndefined()
+
+  cleanup()
 })
