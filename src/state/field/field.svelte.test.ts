@@ -256,6 +256,32 @@ it("Should clear errors on value change by default and ignore identical assignme
   expect(field.isInvalid).toBe(false)
 })
 
+it("Should preserve the empty errors array when clearing, editing, and resetting", () => {
+  const field = new Field()
+  const errors = field.errors
+
+  field.clearError()
+  expect(field.errors).toBe(errors)
+  field.value = "Alice"
+  expect(field.errors).toBe(errors)
+  field.reset()
+  expect(field.errors).toBe(errors)
+  field.setError("")
+  expect(field.errors).toBe(errors)
+})
+
+it("Should preserve the empty errors array after successful validation", async () => {
+  const field = new Field()
+  const errors = field.errors
+  await field.validate()
+  expect(field.errors).toBe(errors)
+
+  const name = new Field({ initialValue: "Alice", schema: valibotNameSchema })
+  const nameErrors = name.errors
+  await name.validate()
+  expect(name.errors).toBe(nameErrors)
+})
+
 it("Should validate on change when validateOn is change", async () => {
   const field = new Field({
     schema: valibotNameSchema,

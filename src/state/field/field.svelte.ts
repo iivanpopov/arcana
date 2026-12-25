@@ -122,9 +122,7 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
       return
     }
 
-    if (this.#errors.length > 0) {
-      this.#errors = []
-    }
+    this.clearError()
   }
 
   get initialValue(): TValue {
@@ -184,7 +182,7 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
 
     const currentValue = this.#value
     if (!this.#schema && !this.#validate) {
-      this.#errors = []
+      this.clearError()
       this.#hasValidated = true
       return { valid: true, value: currentValue as unknown as TOutput, errors: [] }
     }
@@ -227,7 +225,7 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
         }
       }
 
-      this.#errors = []
+      this.clearError()
       this.#hasValidated = true
       return { valid: true, value: output, errors: [] }
     } catch (error) {
@@ -246,14 +244,17 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
   setError(error: string | readonly string[], options?: FieldErrorOptions) {
     this.#cancelValidation()
     const nextErrors = normalizeErrors(error)
-    this.#errors = nextErrors
-    if (nextErrors.length > 0 && options?.focus) {
-      this.focus()
+    if (nextErrors.length === 0) {
+      this.clearError()
+      return
     }
+
+    this.#errors = nextErrors
+    if (options?.focus) this.focus()
   }
 
   clearError() {
-    this.#errors = []
+    if (this.isInvalid) this.#errors = []
   }
 
   touch() {
@@ -265,7 +266,7 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
     this.#cancelValidation()
     this.#initialValue = target
     this.#value = target
-    this.#errors = []
+    this.clearError()
     this.#isTouched = false
     this.#hasValidated = false
   }
