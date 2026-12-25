@@ -16,10 +16,11 @@
   "author": "Ivan Popov <iivanpopov@proton.me>",
   "repository": {
     "type": "git",
-    "url": "https://github.com/iivanpopov/arcana.git"
+    "url": "git+https://github.com/iivanpopov/arcana.git"
   },
   "files": [
     "src",
+    "!src/**/*.test.ts",
     "README.md"
   ],
   "type": "module",
