@@ -92,6 +92,10 @@ it("Should support cancel and flush with detached references", () => {
   expect(debounced.current).toBe(3)
   expect(debounced.isPending).toBe(false)
 
+  expect(() => cancel()).not.toThrow()
+  expect(debounced.current).toBe(3)
+  expect(debounced.isPending).toBe(false)
+
   cleanup()
 })
 

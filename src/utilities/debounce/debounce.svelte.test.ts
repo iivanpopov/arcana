@@ -57,6 +57,16 @@ it("Should cancel pending invocation without calling callback", () => {
   expect(fn).not.toHaveBeenCalled()
 })
 
+it("Should do nothing when cancel is called without a pending callback", () => {
+  const fn = vi.fn<(value: string) => void>()
+  const debounced = new Debounce(fn, DEFAULT_DELAY_MS)
+
+  expect(() => debounced.cancel()).not.toThrow()
+  expect(debounced.isPending).toBe(false)
+  vi.advanceTimersByTime(DEFAULT_DELAY_MS)
+  expect(fn).not.toHaveBeenCalled()
+})
+
 it("Should flush pending invocation immediately and ignore idle flush", () => {
   const fn = vi.fn<(value: string) => void>()
   const debounced = new Debounce(fn, DEFAULT_DELAY_MS)
