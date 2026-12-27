@@ -35,6 +35,11 @@ jobs:
           cache: true
           require-lockfile: true
 
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.5.0"
+
       - name: Verify checks and tests
         run: pnpm check && pnpm typecheck && pnpm test
 

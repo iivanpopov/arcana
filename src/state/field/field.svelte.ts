@@ -77,47 +77,47 @@ const normalizeErrors = (input: FieldValidatorResult): string[] => {
 }
 
 export class Field<TValue = string, TOutput = TValue, TElement extends HTMLElement = HTMLElement> {
-  #initialValue = $state<TValue>("" as TValue)
-  #value = $state<TValue>("" as TValue)
-  #errors = $state<readonly string[]>([])
-  #isTouched = $state(false)
-  #isValidating = $state(false)
+  private _initialValue = $state<TValue>("" as TValue)
+  private _value = $state<TValue>("" as TValue)
+  private _errors = $state<readonly string[]>([])
+  private _isTouched = $state(false)
+  private _isValidating = $state(false)
 
-  #schema: StandardSchema<TValue, TOutput> | undefined
-  #validate: FieldValidator<TOutput> | undefined
-  #validateOn: FieldValidateEvent | undefined
-  #revalidateOn: FieldValidateEvent | undefined
+  private schema: StandardSchema<TValue, TOutput> | undefined
+  private validateFn: FieldValidator<TOutput> | undefined
+  private validateOn: FieldValidateEvent | undefined
+  private revalidateOn: FieldValidateEvent | undefined
 
-  #hasValidated = false
-  #abortController: AbortController | undefined
+  private hasValidated = false
+  private abortController: AbortController | undefined
 
   el = $state<TElement | undefined>()
 
   constructor(options: FieldOptions<TValue, TOutput> = {} as FieldOptions<TValue, TOutput>) {
     const initialValue = ("initialValue" in options ? options.initialValue : "") as TValue
 
-    this.#initialValue = initialValue
-    this.#value = initialValue
-    this.#schema = options.schema
-    this.#validate = options.validate
-    this.#validateOn = options.validateOn
-    this.#revalidateOn = options.revalidateOn
+    this._initialValue = initialValue
+    this._value = initialValue
+    this.schema = options.schema
+    this.validateFn = options.validate
+    this.validateOn = options.validateOn
+    this.revalidateOn = options.revalidateOn
   }
 
   get value(): TValue {
-    return this.#value
+    return this._value
   }
 
   set value(nextValue: TValue) {
-    const currentValue = untrack(() => this.#value)
+    const currentValue = untrack(() => this._value)
     if (Object.is(currentValue, nextValue)) return
 
-    this.#value = nextValue
-    this.#cancelValidation()
+    this._value = nextValue
+    this.cancelValidation()
 
     const shouldValidate =
-      this.#validateOn === "change" ||
-      (this.#revalidateOn === "change" && (this.#hasValidated || untrack(() => this.isInvalid)))
+      this.validateOn === "change" ||
+      (this.revalidateOn === "change" && (this.hasValidated || untrack(() => this.isInvalid)))
 
     if (shouldValidate) {
       void this.validate()
@@ -128,31 +128,31 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
   }
 
   get initialValue(): TValue {
-    return this.#initialValue
+    return this._initialValue
   }
 
   get errors(): readonly string[] {
-    return this.#errors
+    return this._errors
   }
 
   get error(): string | undefined {
-    return this.#errors[0]
+    return this._errors[0]
   }
 
   get isDirty(): boolean {
-    return !Object.is(this.#value, this.#initialValue)
+    return !Object.is(this._value, this._initialValue)
   }
 
   get isTouched(): boolean {
-    return this.#isTouched
+    return this._isTouched
   }
 
   get isInvalid(): boolean {
-    return this.#errors.length > 0
+    return this._errors.length > 0
   }
 
   get isValidating(): boolean {
-    return this.#isValidating
+    return this._isValidating
   }
 
   attach: Attachment<TElement> = (node) => {
@@ -168,11 +168,11 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
   }
 
   onBlur = () => {
-    this.#isTouched = true
+    this._isTouched = true
 
     const shouldValidate =
-      this.#validateOn === "blur" ||
-      (this.#revalidateOn === "blur" && (this.#hasValidated || this.isInvalid))
+      this.validateOn === "blur" ||
+      (this.revalidateOn === "blur" && (this.hasValidated || this.isInvalid))
 
     if (shouldValidate) {
       void this.validate()
@@ -180,22 +180,22 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
   }
 
   async validate(options?: FieldErrorOptions): Promise<FieldValidationResult<TOutput>> {
-    this.#cancelValidation()
+    this.cancelValidation()
 
-    const currentValue = this.#value
-    if (!this.#schema && !this.#validate) {
+    const currentValue = this._value
+    if (!this.schema && !this.validateFn) {
       this.clearError()
-      this.#hasValidated = true
+      this.hasValidated = true
       return { valid: true, value: currentValue as unknown as TOutput, errors: [] }
     }
 
     const controller = new AbortController()
-    this.#abortController = controller
-    this.#isValidating = true
+    this.abortController = controller
+    this._isValidating = true
 
     const fail = (errors: readonly string[]): FieldValidationResult<TOutput> => {
-      this.#errors = errors
-      this.#hasValidated = true
+      this._errors = errors
+      this.hasValidated = true
       if (options?.focus) this.focus()
       return { valid: false, value: undefined, errors }
     }
@@ -203,10 +203,10 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
     try {
       let output: TOutput
 
-      if (this.#schema) {
-        const result = await this.#schema["~standard"].validate(currentValue)
+      if (this.schema) {
+        const result = await this.schema["~standard"].validate(currentValue)
         if (controller.signal.aborted) {
-          return { valid: false, value: undefined, errors: this.#errors }
+          return { valid: false, value: undefined, errors: this._errors }
         }
         if (result.issues && result.issues.length > 0) {
           return fail(result.issues.map((issue) => issue.message || "Invalid value."))
@@ -216,10 +216,10 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
         output = currentValue as unknown as TOutput
       }
 
-      if (this.#validate) {
-        const customResult = await this.#validate(output, { signal: controller.signal })
+      if (this.validateFn) {
+        const customResult = await this.validateFn(output, { signal: controller.signal })
         if (controller.signal.aborted) {
-          return { valid: false, value: undefined, errors: this.#errors }
+          return { valid: false, value: undefined, errors: this._errors }
         }
         const customErrors = normalizeErrors(customResult)
         if (customErrors.length > 0) {
@@ -228,49 +228,49 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
       }
 
       this.clearError()
-      this.#hasValidated = true
+      this.hasValidated = true
       return { valid: true, value: output, errors: [] }
     } catch (error) {
       if (controller.signal.aborted) {
-        return { valid: false, value: undefined, errors: this.#errors }
+        return { valid: false, value: undefined, errors: this._errors }
       }
       throw error
     } finally {
-      if (this.#abortController === controller) {
-        this.#isValidating = false
-        this.#abortController = undefined
+      if (this.abortController === controller) {
+        this._isValidating = false
+        this.abortController = undefined
       }
     }
   }
 
   setError(error: string | readonly string[], options?: FieldErrorOptions) {
-    this.#cancelValidation()
+    this.cancelValidation()
     const nextErrors = normalizeErrors(error)
     if (nextErrors.length === 0) {
       this.clearError()
       return
     }
 
-    this.#errors = nextErrors
+    this._errors = nextErrors
     if (options?.focus) this.focus()
   }
 
   clearError() {
-    if (untrack(() => this.isInvalid)) this.#errors = []
+    if (untrack(() => this.isInvalid)) this._errors = []
   }
 
   touch() {
-    this.#isTouched = true
+    this._isTouched = true
   }
 
   reset(nextValue?: TValue) {
-    const target = arguments.length > 0 ? (nextValue as TValue) : untrack(() => this.#initialValue)
-    this.#cancelValidation()
-    this.#initialValue = target
-    this.#value = target
+    const target = arguments.length > 0 ? (nextValue as TValue) : untrack(() => this._initialValue)
+    this.cancelValidation()
+    this._initialValue = target
+    this._value = target
     this.clearError()
-    this.#isTouched = false
-    this.#hasValidated = false
+    this._isTouched = false
+    this.hasValidated = false
   }
 
   focus(options?: FocusOptions) {
@@ -282,10 +282,10 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
     el?.focus()
   }
 
-  #cancelValidation() {
-    if (!this.#abortController) return
-    this.#abortController.abort()
-    this.#abortController = undefined
-    this.#isValidating = false
+  private cancelValidation() {
+    if (!this.abortController) return
+    this.abortController.abort()
+    this.abortController = undefined
+    this._isValidating = false
   }
 }
