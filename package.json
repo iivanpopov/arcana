@@ -12,6 +12,10 @@
     "svelte5",
     "utilities"
   ],
+  "homepage": "https://github.com/iivanpopov/arcana#readme",
+  "bugs": {
+    "url": "https://github.com/iivanpopov/arcana/issues"
+  },
   "license": "ISC",
   "author": "Ivan Popov <iivanpopov@proton.me>",
   "repository": {
