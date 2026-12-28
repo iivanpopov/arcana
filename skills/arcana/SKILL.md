@@ -1,35 +1,35 @@
 ---
 name: arcana
-description: Select and apply @iivanpopov/arcana Svelte 5 rune classes. Use when building or refactoring Svelte 5 forms, fields, or reactive utilities with @iivanpopov/arcana, or when replacing custom rune boilerplate with an existing arcana primitive.
+description: Select and apply @iivanpopov/arcana Svelte 5 rune classes (forms, fields, debounced callbacks, reactive utilities) by searching the offline arcana docs CLI.
 license: ISC
 metadata:
   author: iivanpopov
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Arcana
 
-Use `@iivanpopov/arcana` primitives before writing custom Svelte 5 rune classes.
-
-Requires Svelte `^5.29.0` for `{@attach ...}`.
+Use the `arcana docs` CLI before writing code that uses `@iivanpopov/arcana` or replaces custom Svelte 5 rune utilities.
 
 ## Workflow
 
-1. Check the index below for a primitive that covers the requirement.
-2. Read the matching file in `./rules/<Name>.md` before writing code that imports or wraps it.
-3. Follow the `Usage` level:
-   - `HIGH`: reach for it automatically when the requirement matches.
-   - `MEDIUM`: use it when it removes meaningful boilerplate.
-   - `LOW`: use it only when the task explicitly needs that behavior.
+1. Search with a short English query for one primitive or behavior:
 
-Done when every `@iivanpopov/arcana` import in the change matches its rule file's signature and Svelte 5 binding pattern.
+   ```sh
+   arcana docs search "<query>"
+   ```
 
-## Primitives
+2. Read the matching guide(s) by ID:
 
-See [`./rules/_sections.md`](./rules/_sections.md) for category definitions and [`./rules/_template.md`](./rules/_template.md) when adding a rule.
+   ```sh
+   arcana docs retrieve <id>
+   ```
 
-### State
+3. Browse all guides when the query returns no match:
 
-| Class   | Description                                                                                                                                       | Usage  | Rule                                   |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------- |
-| `Field` | Reactive form field with Standard Schema V1 or function validation, `bind:value` / `bind:checked`, `{@attach}`, and abortable async `validate()`. | `HIGH` | [`./rules/Field.md`](./rules/Field.md) |
+   ```sh
+   arcana docs list --categories
+   arcana docs list -c <category>
+   ```
+
+4. Check every `@iivanpopov/arcana` import, option, and Svelte 5 binding pattern in your change against the retrieved guide.

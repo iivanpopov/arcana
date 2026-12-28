@@ -22,6 +22,9 @@
     "type": "git",
     "url": "git+https://github.com/iivanpopov/arcana.git"
   },
+  "bin": {
+    "arcana": "./dist/cli.js"
+  },
   "files": [
     "dist",
     "README.md"
@@ -45,7 +48,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vp test run",
     "test:watch": "vp test watch",
-    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && bun cli/build.mjs",
+    "build:cli": "bun cli/build.mjs",
     "prepublishOnly": "pnpm check && pnpm typecheck && pnpm test && pnpm build",
     "prepare": "lefthook install --reset-hooks-path",
     "changeset": "changeset",
@@ -54,10 +58,12 @@
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
+    "@iivanpopov/guidance": "^0.2.0",
     "@iivanpopov/lefthook": "^0.1.0",
     "@iivanpopov/oxfmt": "^0.1.0",
     "@iivanpopov/oxlint": "^0.1.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "citty": "^0.2.2",
     "jsdom": "^31.3.0",
     "lefthook": "^2.3.3",
     "svelte": "^5.63.0",

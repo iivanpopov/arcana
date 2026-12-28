@@ -1,12 +1,14 @@
 ---
-name: Field
-category: State
-usage: high
+name: field
+description: Manage a reactive form field with Standard Schema V1 or function validation, Svelte 5 binding, attachment, and abortable async validate().
+keywords: [field, form, validation, schema, valibot, zod, blur, attach, error]
 ---
 
 # Field
 
-Manages one reactive form field with Standard Schema V1 or function validation, two-way Svelte 5 binding, `{@attach}`, and abortable async `validate()`.
+Use `Field` to store a form value, validation errors, an element reference, and field flags.
+Bind `field.value` with `bind:value` or `bind:checked`.
+Attach `field.attach` to an HTML element.
 
 ## Usage
 
@@ -21,7 +23,7 @@ const name = new a.Field({
 })
 ```
 
-Non-string fields require `initialValue` so TypeScript infers `TValue`:
+For non-string values, pass `initialValue` so TypeScript infers `TValue`.
 
 ```ts
 const accepted = new a.Field({
@@ -30,7 +32,9 @@ const accepted = new a.Field({
 })
 ```
 
-Combine `schema` and `validate` when a field needs parsing plus a custom or async check. `schema` runs first and passes its parsed `TOutput` and `{ signal }` to `validate`:
+Pass both `schema` and `validate` when a field needs parsing and a custom or async check.
+`Field` runs `schema` first.
+If `schema` succeeds, `Field` passes the parsed output and `{ signal }` to `validate`.
 
 ```ts
 const username = new a.Field({
@@ -75,18 +79,21 @@ const username = new a.Field({
 </form>
 ```
 
-## Notes
+## Behavior
 
-- `validate()` is always async and returns a discriminated union (`result.valid` narrows `result.value` vs `result.errors`). It cancels any prior in-flight run via `AbortController` and swallows abort rejections.
-- `validateOn` fires on fresh fields; `revalidateOn` fires after the field has validated once or has an error. Omitting both keeps validation manual.
-- `focus` on `validate()` and `setError()` defaults to `false`. Pass `{ focus: true }` for single-field submit, or call `firstInvalid.focus(options)` when validating multiple fields in parallel.
-- `attach` requires Svelte `^5.29.0`. For elements or custom components without `attach`, bind `field.el` and call `field.onBlur`.
+- `validate()` returns a promise with `{ valid: true, value, errors: [] }` or `{ valid: false, value: undefined, errors }`.
+- A new `validate()` call aborts the previous active run and ignores its result.
+- `validateOn` runs on fresh fields.
+- `revalidateOn` runs after the field validates once or has an error.
+- `focus` defaults to `false` on `validate()` and `setError()`. Pass `{ focus: true }` to focus `el` on failure.
+- `attach` requires Svelte `^5.29.0`. Without `attach`, bind `field.el` and call `field.onBlur`.
 - `isDirty` compares `value` and `initialValue` with `Object.is`.
-- Assigning a value identical under `Object.is` is a no-op; assigning a new value cancels active validation and clears errors unless change validation triggers.
-- `setError("" | [])` clears errors and skips focus.
-- `reset(nextValue?)` restores `initialValue` (or replaces it), clears errors, resets `isTouched`, and cancels active validation.
+- Assigning a value identical under `Object.is` does nothing.
+- Assigning a new value aborts active validation and clears errors unless change validation runs.
+- `setError("")` and `setError([])` clear errors without moving focus.
+- `reset(nextValue?)` restores `initialValue` (or sets a new baseline), clears errors, resets `isTouched`, and aborts active validation.
 
-## Type Declarations
+## Type declarations
 
 ```ts
 import type { Attachment } from "svelte/attachments"
