@@ -1,7 +1,8 @@
 import { flushSync } from "svelte"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { Debounced } from "./debounced.svelte.ts"
+import type { CreateDebouncedResult } from "./debounced.svelte.ts"
+import { createDebounced } from "./debounced.svelte.ts"
 
 const DELAY_MS = 300
 
@@ -15,10 +16,10 @@ afterEach(() => {
 
 it("Should update current value after delay and track isPending", () => {
   let source = $state("a")
-  let debounced!: Debounced<string>
+  let debounced!: CreateDebouncedResult<string>
 
   const cleanup = $effect.root(() => {
-    debounced = new Debounced(() => source, DELAY_MS)
+    debounced = createDebounced(() => source, DELAY_MS)
   })
 
   flushSync()
@@ -48,10 +49,10 @@ it("Should update current value after delay and track isPending", () => {
 
 it("Should cancel pending update when source reverts to current value", () => {
   let source = $state("alpha")
-  let debounced!: Debounced<string>
+  let debounced!: CreateDebouncedResult<string>
 
   const cleanup = $effect.root(() => {
-    debounced = new Debounced(() => source, DELAY_MS)
+    debounced = createDebounced(() => source, DELAY_MS)
   })
 
   flushSync()
@@ -71,10 +72,10 @@ it("Should cancel pending update when source reverts to current value", () => {
 
 it("Should support cancel and flush with detached references", () => {
   let source = $state(1)
-  let debounced!: Debounced<number>
+  let debounced!: CreateDebouncedResult<number>
 
   const cleanup = $effect.root(() => {
-    debounced = new Debounced(() => source, DELAY_MS)
+    debounced = createDebounced(() => source, DELAY_MS)
   })
 
   flushSync()
@@ -101,10 +102,10 @@ it("Should support cancel and flush with detached references", () => {
 
 it("Should clear pending update on effect teardown", () => {
   let source = $state("initial")
-  let debounced!: Debounced<string>
+  let debounced!: CreateDebouncedResult<string>
 
   const cleanup = $effect.root(() => {
-    debounced = new Debounced(() => source, DELAY_MS)
+    debounced = createDebounced(() => source, DELAY_MS)
   })
 
   flushSync()

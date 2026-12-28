@@ -1,7 +1,7 @@
 import { flushSync } from "svelte"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { Debounce } from "./debounce.svelte.ts"
+import { createDebounce } from "./debounce.svelte.ts"
 
 const DEFAULT_DELAY_MS = 300
 const CUSTOM_DELAY_MS = 500
@@ -16,7 +16,7 @@ afterEach(() => {
 
 it("Should initialize as idle", () => {
   const fn = vi.fn<(value: string) => void>()
-  const debounced = new Debounce(fn)
+  const debounced = createDebounce(fn)
 
   expect(debounced.isPending).toBe(false)
   expect(fn).not.toHaveBeenCalled()
@@ -24,7 +24,7 @@ it("Should initialize as idle", () => {
 
 it("Should invoke callback once with latest arguments after delay", () => {
   const fn = vi.fn<(value: string, count: number) => void>()
-  const debounced = new Debounce(fn, CUSTOM_DELAY_MS)
+  const debounced = createDebounce(fn, CUSTOM_DELAY_MS)
 
   debounced.run("a", 1)
   expect(debounced.isPending).toBe(true)
@@ -45,7 +45,7 @@ it("Should invoke callback once with latest arguments after delay", () => {
 
 it("Should cancel pending invocation without calling callback", () => {
   const fn = vi.fn<(value: string) => void>()
-  const debounced = new Debounce(fn, DEFAULT_DELAY_MS)
+  const debounced = createDebounce(fn, DEFAULT_DELAY_MS)
 
   debounced.run("draft")
   expect(debounced.isPending).toBe(true)
@@ -59,7 +59,7 @@ it("Should cancel pending invocation without calling callback", () => {
 
 it("Should do nothing when cancel is called without a pending callback", () => {
   const fn = vi.fn<(value: string) => void>()
-  const debounced = new Debounce(fn, DEFAULT_DELAY_MS)
+  const debounced = createDebounce(fn, DEFAULT_DELAY_MS)
 
   expect(() => debounced.cancel()).not.toThrow()
   expect(debounced.isPending).toBe(false)
@@ -69,7 +69,7 @@ it("Should do nothing when cancel is called without a pending callback", () => {
 
 it("Should flush pending invocation immediately and ignore idle flush", () => {
   const fn = vi.fn<(value: string) => void>()
-  const debounced = new Debounce(fn, DEFAULT_DELAY_MS)
+  const debounced = createDebounce(fn, DEFAULT_DELAY_MS)
 
   debounced.flush()
   expect(fn).not.toHaveBeenCalled()
@@ -88,7 +88,7 @@ it("Should flush pending invocation immediately and ignore idle flush", () => {
 
 it("Should support detached method references", () => {
   const fn = vi.fn<(value: string) => void>()
-  const { run, flush, cancel } = new Debounce(fn, DEFAULT_DELAY_MS)
+  const { run, flush, cancel } = createDebounce(fn, DEFAULT_DELAY_MS)
 
   run("one")
   cancel()
@@ -103,7 +103,7 @@ it("Should support detached method references", () => {
 
 it("Should keep state consistent when callback schedules another run", () => {
   let runs = 0
-  const debounced = new Debounce<[]>(() => {
+  const debounced = createDebounce<[]>(() => {
     runs += 1
     if (runs === 1) debounced.run()
   }, 100)
@@ -119,7 +119,7 @@ it("Should keep state consistent when callback schedules another run", () => {
 })
 
 it("Should update reactive effects when isPending changes", () => {
-  const debounced = new Debounce<[value: string]>(() => {}, 100)
+  const debounced = createDebounce<[value: string]>(() => {}, 100)
   const states: boolean[] = []
 
   const cleanup = $effect.root(() => {
