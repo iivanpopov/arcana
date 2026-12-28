@@ -3,7 +3,7 @@ import * as v from "valibot"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import type { StandardSchema } from "./field.svelte.ts"
-import { Field } from "./field.svelte.ts"
+import { createField } from "./field.svelte.ts"
 
 class FakeElement extends EventTarget {
   readonly tagName: string
@@ -47,7 +47,7 @@ const multiIssueSchema: StandardSchema<string, string> = {
 }
 
 it("Should initialize with default empty state", () => {
-  const field = new Field()
+  const field = createField()
 
   expect(field.value).toBe("")
   expect(field.initialValue).toBe("")
@@ -69,7 +69,7 @@ const VALUE_VARIANTS = [
 
 VALUE_VARIANTS.forEach(({ name, initial, next }) => {
   it(`Should handle ${name} values and return valid discriminated result`, async () => {
-    const field = new Field({ initialValue: initial })
+    const field = createField({ initialValue: initial })
 
     expect(field.value).toBe(initial)
     expect(field.initialValue).toBe(initial)
@@ -93,7 +93,7 @@ VALUE_VARIANTS.forEach(({ name, initial, next }) => {
 })
 
 it("Should validate using a Valibot schema and return transformed output", async () => {
-  const field = new Field({ initialValue: "Alpha", schema: valibotNameSchema })
+  const field = createField({ initialValue: "Alpha", schema: valibotNameSchema })
 
   expect(field.isDirty).toBe(false)
 
@@ -121,7 +121,7 @@ it("Should validate using a Valibot schema and return transformed output", async
 })
 
 it("Should collect all issues from a Standard Schema adapter", async () => {
-  const field = new Field({ schema: multiIssueSchema })
+  const field = createField({ schema: multiIssueSchema })
 
   await expect(field.validate()).resolves.toStrictEqual({
     valid: false,
@@ -139,7 +139,7 @@ it("Should validate using an async Standard Schema adapter", async () => {
       validate: () => deferred.promise,
     },
   }
-  const field = new Field({ initialValue: "alpha", schema: asyncSchema })
+  const field = createField({ initialValue: "alpha", schema: asyncSchema })
 
   const validation = field.validate()
   expect(field.isValidating).toBe(true)
@@ -155,7 +155,7 @@ it("Should validate using an async Standard Schema adapter", async () => {
 })
 
 it("Should validate using a sync validator function", async () => {
-  const field = new Field({
+  const field = createField({
     initialValue: "",
     validate: (value) => {
       if (!value) return "Required."
@@ -189,7 +189,7 @@ it("Should validate using a sync validator function", async () => {
 
 it("Should validate using an async validator function", async () => {
   const deferred = createDeferred<string | undefined>()
-  const field = new Field({
+  const field = createField({
     initialValue: "taken",
     validate: () => deferred.promise,
   })
@@ -212,7 +212,7 @@ it("Should run schema before custom validator and pass transformed output", asyn
   const validate = vi.fn<(age: number) => string | null>((age) =>
     age < 18 ? "Must be 18 or older." : null,
   )
-  const field = new Field({
+  const field = createField({
     schema: valibotAgeSchema,
     validate,
   })
@@ -244,7 +244,7 @@ it("Should run schema before custom validator and pass transformed output", asyn
 })
 
 it("Should clear errors on value change by default and ignore identical assignment", async () => {
-  const field = new Field({ schema: valibotNameSchema })
+  const field = createField({ schema: valibotNameSchema })
 
   await field.validate()
   expect(field.error).toBe("Enter a name.")
@@ -258,7 +258,7 @@ it("Should clear errors on value change by default and ignore identical assignme
 })
 
 it("Should preserve the empty errors array when clearing, editing, and resetting", () => {
-  const field = new Field()
+  const field = createField()
   const errors = field.errors
 
   field.clearError()
@@ -272,19 +272,19 @@ it("Should preserve the empty errors array when clearing, editing, and resetting
 })
 
 it("Should preserve the empty errors array after successful validation", async () => {
-  const field = new Field()
+  const field = createField()
   const errors = field.errors
   await field.validate()
   expect(field.errors).toBe(errors)
 
-  const name = new Field({ initialValue: "Alice", schema: valibotNameSchema })
+  const name = createField({ initialValue: "Alice", schema: valibotNameSchema })
   const nameErrors = name.errors
   await name.validate()
   expect(name.errors).toBe(nameErrors)
 })
 
 it("Should validate on change when validateOn is change", async () => {
-  const field = new Field({
+  const field = createField({
     schema: valibotNameSchema,
     validateOn: "change",
   })
@@ -299,7 +299,7 @@ it("Should validate on change when validateOn is change", async () => {
 })
 
 it("Should validate on blur and mark field as touched when validateOn is blur", async () => {
-  const field = new Field({
+  const field = createField({
     schema: valibotNameSchema,
     validateOn: "blur",
   })
@@ -317,7 +317,7 @@ it("Should validate on blur and mark field as touched when validateOn is blur", 
 })
 
 it("Should revalidate on change after initial validation when revalidateOn is change", async () => {
-  const field = new Field({
+  const field = createField({
     schema: valibotNameSchema,
     revalidateOn: "change",
   })
@@ -339,7 +339,7 @@ it("Should revalidate on change after initial validation when revalidateOn is ch
 })
 
 it("Should revalidate on blur after manual error when revalidateOn is blur", async () => {
-  const field = new Field({
+  const field = createField({
     schema: valibotNameSchema,
     revalidateOn: "blur",
   })
@@ -363,7 +363,7 @@ ELEMENT_TAGS.forEach((tag) => {
       const node = new FakeElement(tag) as unknown as HTMLElement & {
         focus: ReturnType<typeof vi.fn>
       }
-      const field = new Field({
+      const field = createField({
         schema: valibotNameSchema,
         validateOn: "blur",
       })
@@ -393,7 +393,7 @@ ELEMENT_TAGS.forEach((tag) => {
 it("Should not clear el on stale detach when attached to a new element", () => {
   const first = new FakeElement("INPUT") as unknown as HTMLElement
   const second = new FakeElement("TEXTAREA") as unknown as HTMLElement
-  const field = new Field()
+  const field = createField()
 
   const cleanupFirst = field.attach(first)
   const cleanupSecond = field.attach(second)
@@ -409,7 +409,7 @@ it("Should focus attached element only when focus option is requested", async ()
   const node = new FakeElement("INPUT") as unknown as HTMLElement & {
     focus: ReturnType<typeof vi.fn>
   }
-  const field = new Field({ schema: valibotNameSchema })
+  const field = createField({ schema: valibotNameSchema })
   const cleanup = field.attach(node)
 
   await field.validate()
@@ -434,7 +434,7 @@ it("Should focus attached element only when focus option is requested", async ()
 })
 
 it("Should support manual touch, setError, clearError, and reset", () => {
-  const field = new Field<string | undefined>({ initialValue: "Alpha" })
+  const field = createField<string | undefined>({ initialValue: "Alpha" })
 
   field.value = "Changed"
   field.touch()
@@ -473,7 +473,7 @@ it("Should abort previous async validation and ignore stale results", async () =
   const secondDeferred = createDeferred<string | null>()
   const signals: AbortSignal[] = []
 
-  const field = new Field({
+  const field = createField({
     initialValue: "first",
     validate: (value, { signal }) => {
       signals.push(signal)
@@ -508,7 +508,7 @@ it("Should abort previous async validation and ignore stale results", async () =
 })
 
 it("Should swallow abort rejection from superseded async validation", async () => {
-  const field = new Field({
+  const field = createField({
     initialValue: "a",
     validate: (_value, { signal }) =>
       new Promise<string | undefined>((_resolve, reject) => {
@@ -531,7 +531,7 @@ it("Should swallow abort rejection from superseded async validation", async () =
 
 it("Should reset isValidating and propagate unexpected validator errors", async () => {
   const boom = new Error("Network failure")
-  const field = new Field({
+  const field = createField({
     validate: () => Promise.reject(boom),
   })
 
@@ -541,7 +541,7 @@ it("Should reset isValidating and propagate unexpected validator errors", async 
 
 it("Should not track reactive state when calling reset inside $effect", () => {
   let source = $state("Alpha")
-  const field = new Field()
+  const field = createField()
   let effectRuns = 0
 
   const cleanup = $effect.root(() => {

@@ -9,4 +9,4 @@ minimumReleaseAgeExclude:
   - "@iivanpopov/lefthook@0.1.0"
   - "@iivanpopov/oxfmt@0.1.0"
   - "@iivanpopov/oxlint@0.1.2"
-  - "@iivanpopov/guidance@0.2.0"
+  - "@iivanpopov/guidance@0.3.0"

@@ -1,6 +1,8 @@
 import type { Attachment } from "svelte/attachments"
 import { untrack } from "svelte"
 
+import { defineSpell } from "../../internal/define-spell.ts"
+
 export interface StandardSchemaIssue {
   readonly message: string
   readonly path?: ReadonlyArray<PropertyKey | { readonly key: PropertyKey }> | undefined
@@ -76,7 +78,7 @@ const normalizeErrors = (input: FieldValidatorResult): string[] => {
   return []
 }
 
-export class Field<TValue = string, TOutput = TValue, TElement extends HTMLElement = HTMLElement> {
+class Field<TValue = string, TOutput = TValue, TElement extends HTMLElement = HTMLElement> {
   private _initialValue = $state<TValue>("" as TValue)
   private _value = $state<TValue>("" as TValue)
   private _errors = $state<readonly string[]>([])
@@ -289,3 +291,7 @@ export class Field<TValue = string, TOutput = TValue, TElement extends HTMLEleme
     this._isValidating = false
   }
 }
+
+export type { Field as CreateFieldResult }
+
+export const createField = /* @__PURE__ */ defineSpell(Field)

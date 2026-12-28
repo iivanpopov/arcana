@@ -1,6 +1,8 @@
 import { untrack } from "svelte"
 
-export class Debounced<TValue> {
+import { defineSpell } from "../../internal/define-spell.ts"
+
+class Debounced<TValue> {
   private readonly getter: () => TValue
   private readonly delay: number
   private _current = $state<TValue>() as TValue
@@ -71,3 +73,7 @@ export class Debounced<TValue> {
     this.timeoutId = undefined
   }
 }
+
+export type { Debounced as CreateDebouncedResult }
+
+export const createDebounced = /* @__PURE__ */ defineSpell(Debounced)

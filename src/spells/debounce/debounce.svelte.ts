@@ -1,4 +1,6 @@
-export class Debounce<TArgs extends unknown[] = []> {
+import { defineSpell } from "../../internal/define-spell.ts"
+
+class Debounce<TArgs extends unknown[] = []> {
   private readonly callback: (...args: TArgs) => unknown
   private readonly delay: number
   private timeoutId: ReturnType<typeof setTimeout> | undefined
@@ -51,3 +53,7 @@ export class Debounce<TArgs extends unknown[] = []> {
     }
   }
 }
+
+export type { Debounce as CreateDebounceResult }
+
+export const createDebounce = /* @__PURE__ */ defineSpell(Debounce)

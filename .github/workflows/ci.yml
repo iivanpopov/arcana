@@ -48,4 +48,9 @@ jobs:
         run: pnpm test
 
       - name: Build and check package tarball
-        run: pnpm build && npm pack --dry-run
+        run: |
+          pnpm pack --out "$RUNNER_TEMP/arcana.tgz"
+          tar -xzf "$RUNNER_TEMP/arcana.tgz" -C "$RUNNER_TEMP"
+          test -f "$RUNNER_TEMP/package/skills/arcana/SKILL.md"
+          test -f "$RUNNER_TEMP/package/dist/guide.md"
+          "$RUNNER_TEMP/package/dist/cli.js" docs list --categories

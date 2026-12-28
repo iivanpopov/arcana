@@ -11,6 +11,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["src/**/*.test.ts"],
+    exclude: ["src/cli/**"],
   },
   fmt: oxfmt(),
   lint: oxlint({

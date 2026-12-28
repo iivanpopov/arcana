@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ESNext",
+    "types": ["bun", "node"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "strict": true,
@@ -9,5 +10,5 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["src/**/*", "vite.config.ts"]
+  "include": ["src/**/*", "scripts/**/*.ts", "vite.config.ts"]
 }
