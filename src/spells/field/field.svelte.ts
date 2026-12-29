@@ -1,16 +1,14 @@
 import type { Attachment } from "svelte/attachments"
 import { untrack } from "svelte"
 
-import { defineSpell } from "../../internal/define-spell.ts"
-
 export interface StandardSchemaIssue {
   readonly message: string
   readonly path?: ReadonlyArray<PropertyKey | { readonly key: PropertyKey }> | undefined
 }
 
-export type StandardSchemaResult<TOutput> =
+export type StandardSchemaResult<Output> =
   | {
-      readonly value: TOutput
+      readonly value: Output
       readonly issues?: undefined
     }
   | {
@@ -18,17 +16,17 @@ export type StandardSchemaResult<TOutput> =
       readonly issues: readonly StandardSchemaIssue[]
     }
 
-export interface StandardSchema<TInput = unknown, TOutput = TInput> {
+export interface StandardSchema<Input = unknown, Output = Input> {
   readonly "~standard": {
     readonly version?: 1
     readonly vendor?: string
     readonly validate: (
-      value: TInput,
-    ) => StandardSchemaResult<TOutput> | Promise<StandardSchemaResult<TOutput>>
+      value: Input,
+    ) => StandardSchemaResult<Output> | Promise<StandardSchemaResult<Output>>
     readonly types?:
       | {
-          readonly input: TInput
-          readonly output: TOutput
+          readonly input: Input
+          readonly output: Output
         }
       | undefined
   }
@@ -42,15 +40,15 @@ export interface FieldValidatorContext {
   readonly signal: AbortSignal
 }
 
-export type FieldValidator<TValue = string> = (
-  value: TValue,
+export type FieldValidator<Value = string> = (
+  value: Value,
   context: FieldValidatorContext,
 ) => FieldValidatorResult | Promise<FieldValidatorResult>
 
-export type FieldValidationResult<TOutput = string> =
+export type FieldValidationResult<Output = string> =
   | {
       readonly valid: true
-      readonly value: TOutput
+      readonly value: Output
       readonly errors: readonly []
     }
   | {
@@ -63,13 +61,37 @@ export interface FieldErrorOptions {
   focus?: boolean
 }
 
-export type FieldOptions<TValue = string, TOutput = TValue> = (string extends TValue
-  ? { initialValue?: TValue }
-  : { initialValue: TValue }) & {
-  schema?: StandardSchema<TValue, TOutput>
-  validate?: FieldValidator<TOutput>
+export type FieldOptions<Value = string, Output = Value> = (string extends Value
+  ? { initialValue?: Value }
+  : { initialValue: Value }) & {
+  schema?: StandardSchema<Value, Output>
+  validate?: FieldValidator<Output>
   validateOn?: FieldValidateEvent
   revalidateOn?: FieldValidateEvent
+}
+
+export interface CreateFieldResult<
+  Value = string,
+  Output = Value,
+  Element extends HTMLElement = HTMLElement,
+> {
+  value: Value
+  readonly initialValue: Value
+  readonly errors: readonly string[]
+  readonly error: string | undefined
+  readonly isDirty: boolean
+  readonly isTouched: boolean
+  readonly isInvalid: boolean
+  readonly isValidating: boolean
+  el: Element | undefined
+  attach: Attachment<Element>
+  onBlur: () => void
+  validate: (options?: FieldErrorOptions) => Promise<FieldValidationResult<Output>>
+  setError: (error: string | readonly string[], options?: FieldErrorOptions) => void
+  clearError: () => void
+  touch: () => void
+  reset: (nextValue?: Value) => void
+  focus: (options?: FocusOptions) => void
 }
 
 const normalizeErrors = (input: FieldValidatorResult): string[] => {
@@ -78,220 +100,202 @@ const normalizeErrors = (input: FieldValidatorResult): string[] => {
   return []
 }
 
-class Field<TValue = string, TOutput = TValue, TElement extends HTMLElement = HTMLElement> {
-  private _initialValue = $state<TValue>("" as TValue)
-  private _value = $state<TValue>("" as TValue)
-  private _errors = $state<readonly string[]>([])
-  private _isTouched = $state(false)
-  private _isValidating = $state(false)
+export const createField = <
+  Value = string,
+  Output = Value,
+  Element extends HTMLElement = HTMLElement,
+>(
+  options: FieldOptions<Value, Output> = {} as FieldOptions<Value, Output>,
+): CreateFieldResult<Value, Output, Element> => {
+  const { schema, validate: validateFn, validateOn, revalidateOn } = options
+  const start = ("initialValue" in options ? options.initialValue : "") as Value
 
-  private schema: StandardSchema<TValue, TOutput> | undefined
-  private validateFn: FieldValidator<TOutput> | undefined
-  private validateOn: FieldValidateEvent | undefined
-  private revalidateOn: FieldValidateEvent | undefined
+  let initialValue = $state(start)
+  let value = $state(start)
+  let errors = $state<readonly string[]>([])
+  let isTouched = $state(false)
+  let isValidating = $state(false)
+  let el = $state<Element | undefined>()
 
-  private hasValidated = false
-  private abortController: AbortController | undefined
+  let hasValidated = false
+  let abortController: AbortController | undefined
 
-  el = $state<TElement | undefined>()
-
-  constructor(options: FieldOptions<TValue, TOutput> = {} as FieldOptions<TValue, TOutput>) {
-    const initialValue = ("initialValue" in options ? options.initialValue : "") as TValue
-
-    this._initialValue = initialValue
-    this._value = initialValue
-    this.schema = options.schema
-    this.validateFn = options.validate
-    this.validateOn = options.validateOn
-    this.revalidateOn = options.revalidateOn
+  const cancelValidation = () => {
+    if (!abortController) return
+    abortController.abort()
+    abortController = undefined
+    isValidating = false
   }
 
-  get value(): TValue {
-    return this._value
+  const clearError = () => {
+    if (untrack(() => errors.length > 0)) errors = []
   }
 
-  set value(nextValue: TValue) {
-    const currentValue = untrack(() => this._value)
-    if (Object.is(currentValue, nextValue)) return
-
-    this._value = nextValue
-    this.cancelValidation()
-
-    const shouldValidate =
-      this.validateOn === "change" ||
-      (this.revalidateOn === "change" && (this.hasValidated || untrack(() => this.isInvalid)))
-
-    if (shouldValidate) {
-      void this.validate()
+  const focus = (focusOptions?: FocusOptions) => {
+    const node = untrack(() => el)
+    if (focusOptions) {
+      node?.focus(focusOptions)
       return
     }
-
-    this.clearError()
+    node?.focus()
   }
 
-  get initialValue(): TValue {
-    return this._initialValue
-  }
+  const shouldValidate = (event: FieldValidateEvent) =>
+    validateOn === event ||
+    (revalidateOn === event && (hasValidated || untrack(() => errors.length > 0)))
 
-  get errors(): readonly string[] {
-    return this._errors
-  }
+  const validate = async (
+    validateOptions?: FieldErrorOptions,
+  ): Promise<FieldValidationResult<Output>> => {
+    cancelValidation()
 
-  get error(): string | undefined {
-    return this._errors[0]
-  }
-
-  get isDirty(): boolean {
-    return !Object.is(this._value, this._initialValue)
-  }
-
-  get isTouched(): boolean {
-    return this._isTouched
-  }
-
-  get isInvalid(): boolean {
-    return this._errors.length > 0
-  }
-
-  get isValidating(): boolean {
-    return this._isValidating
-  }
-
-  attach: Attachment<TElement> = (node) => {
-    this.el = node
-    node.addEventListener("blur", this.onBlur)
-
-    return () => {
-      node.removeEventListener("blur", this.onBlur)
-      if (this.el === node) {
-        this.el = undefined
-      }
-    }
-  }
-
-  onBlur = () => {
-    this._isTouched = true
-
-    const shouldValidate =
-      this.validateOn === "blur" ||
-      (this.revalidateOn === "blur" && (this.hasValidated || this.isInvalid))
-
-    if (shouldValidate) {
-      void this.validate()
-    }
-  }
-
-  async validate(options?: FieldErrorOptions): Promise<FieldValidationResult<TOutput>> {
-    this.cancelValidation()
-
-    const currentValue = this._value
-    if (!this.schema && !this.validateFn) {
-      this.clearError()
-      this.hasValidated = true
-      return { valid: true, value: currentValue as unknown as TOutput, errors: [] }
+    const currentValue = value
+    if (!schema && !validateFn) {
+      clearError()
+      hasValidated = true
+      return { valid: true, value: currentValue as unknown as Output, errors: [] }
     }
 
     const controller = new AbortController()
-    this.abortController = controller
-    this._isValidating = true
+    abortController = controller
+    isValidating = true
 
-    const fail = (errors: readonly string[]): FieldValidationResult<TOutput> => {
-      this._errors = errors
-      this.hasValidated = true
-      if (options?.focus) this.focus()
-      return { valid: false, value: undefined, errors }
+    const aborted = (): FieldValidationResult<Output> => ({
+      valid: false,
+      value: undefined,
+      errors,
+    })
+
+    const fail = (nextErrors: readonly string[]): FieldValidationResult<Output> => {
+      errors = nextErrors
+      hasValidated = true
+      if (validateOptions?.focus) focus()
+      return { valid: false, value: undefined, errors: nextErrors }
     }
 
     try {
-      let output: TOutput
+      let output: Output
 
-      if (this.schema) {
-        const result = await this.schema["~standard"].validate(currentValue)
-        if (controller.signal.aborted) {
-          return { valid: false, value: undefined, errors: this._errors }
-        }
+      if (schema) {
+        const result = await schema["~standard"].validate(currentValue)
+        if (controller.signal.aborted) return aborted()
         if (result.issues && result.issues.length > 0) {
           return fail(result.issues.map((issue) => issue.message || "Invalid value."))
         }
-        output = result.value as TOutput
+        output = result.value as Output
       } else {
-        output = currentValue as unknown as TOutput
+        output = currentValue as unknown as Output
       }
 
-      if (this.validateFn) {
-        const customResult = await this.validateFn(output, { signal: controller.signal })
-        if (controller.signal.aborted) {
-          return { valid: false, value: undefined, errors: this._errors }
-        }
+      if (validateFn) {
+        const customResult = await validateFn(output, { signal: controller.signal })
+        if (controller.signal.aborted) return aborted()
         const customErrors = normalizeErrors(customResult)
-        if (customErrors.length > 0) {
-          return fail(customErrors)
-        }
+        if (customErrors.length > 0) return fail(customErrors)
       }
 
-      this.clearError()
-      this.hasValidated = true
+      clearError()
+      hasValidated = true
       return { valid: true, value: output, errors: [] }
     } catch (error) {
-      if (controller.signal.aborted) {
-        return { valid: false, value: undefined, errors: this._errors }
-      }
+      if (controller.signal.aborted) return aborted()
       throw error
     } finally {
-      if (this.abortController === controller) {
-        this._isValidating = false
-        this.abortController = undefined
+      if (abortController === controller) {
+        isValidating = false
+        abortController = undefined
       }
     }
   }
 
-  setError(error: string | readonly string[], options?: FieldErrorOptions) {
-    this.cancelValidation()
-    const nextErrors = normalizeErrors(error)
-    if (nextErrors.length === 0) {
-      this.clearError()
-      return
+  const onBlur = () => {
+    isTouched = true
+    if (shouldValidate("blur")) void validate()
+  }
+
+  const attach: Attachment<Element> = (node) => {
+    el = node
+    node.addEventListener("blur", onBlur)
+    return () => {
+      node.removeEventListener("blur", onBlur)
+      if (el === node) el = undefined
     }
-
-    this._errors = nextErrors
-    if (options?.focus) this.focus()
   }
 
-  clearError() {
-    if (untrack(() => this.isInvalid)) this._errors = []
-  }
-
-  touch() {
-    this._isTouched = true
-  }
-
-  reset(nextValue?: TValue) {
-    const target = arguments.length > 0 ? (nextValue as TValue) : untrack(() => this._initialValue)
-    this.cancelValidation()
-    this._initialValue = target
-    this._value = target
-    this.clearError()
-    this._isTouched = false
-    this.hasValidated = false
-  }
-
-  focus(options?: FocusOptions) {
-    const el = untrack(() => this.el)
-    if (options) {
-      el?.focus(options)
-      return
-    }
-    el?.focus()
-  }
-
-  private cancelValidation() {
-    if (!this.abortController) return
-    this.abortController.abort()
-    this.abortController = undefined
-    this._isValidating = false
+  return {
+    get value() {
+      return value
+    },
+    set value(nextValue) {
+      if (
+        Object.is(
+          untrack(() => value),
+          nextValue,
+        )
+      ) {
+        return
+      }
+      value = nextValue
+      cancelValidation()
+      if (shouldValidate("change")) {
+        void validate()
+        return
+      }
+      clearError()
+    },
+    get initialValue() {
+      return initialValue
+    },
+    get errors() {
+      return errors
+    },
+    get error() {
+      return errors[0]
+    },
+    get isDirty() {
+      return !Object.is(value, initialValue)
+    },
+    get isTouched() {
+      return isTouched
+    },
+    get isInvalid() {
+      return errors.length > 0
+    },
+    get isValidating() {
+      return isValidating
+    },
+    get el() {
+      return el
+    },
+    set el(nextEl) {
+      el = nextEl
+    },
+    attach,
+    onBlur,
+    validate,
+    setError(nextError, errorOptions) {
+      cancelValidation()
+      const nextErrors = normalizeErrors(nextError)
+      if (nextErrors.length === 0) {
+        clearError()
+        return
+      }
+      errors = nextErrors
+      if (errorOptions?.focus) focus()
+    },
+    clearError,
+    touch() {
+      isTouched = true
+    },
+    reset(nextValue?: Value) {
+      const target = arguments.length > 0 ? (nextValue as Value) : untrack(() => initialValue)
+      cancelValidation()
+      initialValue = target
+      value = target
+      clearError()
+      isTouched = false
+      hasValidated = false
+    },
+    focus,
   }
 }
-
-export type { Field as CreateFieldResult }
-
-export const createField = /* @__PURE__ */ defineSpell(Field)

@@ -103,7 +103,7 @@ it("Should support detached method references", () => {
 
 it("Should keep state consistent when callback schedules another run", () => {
   let runs = 0
-  const debounced = createDebounce<[]>(() => {
+  const debounced = createDebounce(() => {
     runs += 1
     if (runs === 1) debounced.run()
   }, 100)

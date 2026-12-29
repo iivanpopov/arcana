@@ -74,4 +74,4 @@ Without browser information or a supplied user agent, the function returns `fals
 
 ## Related
 
-For touch support, see [hasTouch](../has-touch/guide.md).
+For touch support, see {{ GUIDE_REF("has-touch") }}.

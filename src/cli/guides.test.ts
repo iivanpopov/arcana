@@ -67,7 +67,7 @@ it("Should expand signatures in the CLI and handbook for every public export", (
 it("Should use public result types in generated signatures", () => {
   const signature = createSignature(".")
   expect(signature(["createField"])).toContain("CreateFieldResult<")
-  expect(signature(["createDebounce"])).toContain("CreateDebounceResult<TArgs>")
+  expect(signature(["createDebounce"])).toContain("CreateDebounceResult<Args>")
   expect(signature(["hasTouch"])).toContain("hasTouch(): boolean")
   expect(() => signature(["Field"])).toThrow("Unknown callable export")
 })

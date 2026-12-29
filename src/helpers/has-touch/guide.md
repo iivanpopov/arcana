@@ -49,4 +49,4 @@ If a hint would change the initial markup, check touch support after mounting.
 
 ## Related
 
-For phone identification, see [isMobile](../is-mobile/guide.md).
+For phone identification, see {{ GUIDE_REF("is-mobile") }}.

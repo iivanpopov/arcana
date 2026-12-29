@@ -46,7 +46,7 @@ TypeScript infers the callback arguments. An explicit result type for this examp
 
 ## Patterns
 
-Flush on blur to save the last edit when focus moves away. The methods are bound, so you can pass them directly to event handlers.
+Flush on blur to save the last edit when focus moves away. You can pass the methods directly to event handlers without wrapping them.
 On component teardown, return `save.cancel` from an effect to discard pending work, or `save.flush` to commit it.
 
 ## Anti-patterns
@@ -61,4 +61,4 @@ Track the operation separately if the UI needs to show network activity.
 
 ## Related
 
-To delay updates to a reactive value, see [createDebounced](../debounced/guide.md).
+To delay updates to a reactive value, see {{ GUIDE_REF("debounced") }}.

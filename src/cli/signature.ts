@@ -20,7 +20,7 @@ const readSignatures = (root: string) => {
   for (const symbol of checker.getExportsOfModule(module)) {
     const calls = checker.getTypeOfSymbolAtLocation(symbol, file).getCallSignatures()
     if (calls.length === 0) continue
-    // Resolve types through the public barrel so private class names use their exported aliases.
+    // Resolve types through the public barrel so return types use their exported names.
     const declarations = calls.map((call) => {
       const signature = checker.signatureToString(call, file, ts.TypeFormatFlags.NoTruncation)
       return `declare function ${symbol.name}${signature.replaceAll('import("./index.js").', "")}`
