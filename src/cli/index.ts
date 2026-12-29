@@ -12,26 +12,17 @@ declare const ARCANA_SOURCES: SourceEntry[]
 const source = defineCommand({
   meta: {
     name: "source",
-    description: "Print the TypeScript source of a spell or helper",
+    description: "List available source IDs or print the TypeScript source of a spell or helper",
   },
   args: {
     id: {
       type: "positional",
       required: false,
-      description: "Export ID to print",
-    },
-    list: {
-      type: "boolean",
-      alias: "l",
-      description: "List available source IDs",
+      description: "Export ID to print (omit to list available source IDs)",
     },
   },
   run({ args }) {
-    if (args.list || !args.id) {
-      console.log(listSources(ARCANA_SOURCES))
-      return
-    }
-    console.log(getSource(ARCANA_SOURCES, args.id))
+    console.log(args.id ? getSource(ARCANA_SOURCES, args.id) : listSources(ARCANA_SOURCES))
   },
 })
 

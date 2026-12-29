@@ -18,7 +18,7 @@ Bind the input to `field.value`. Attach `field.attach` to track blur and let the
   import { createField } from "@iivanpopov/arcana"
 
   const name = createField({
-    validate: (value) => value.trim() ? null : "Enter a name.",
+    validate: (value) => (value.trim() ? null : "Enter a name."),
     validateOn: "blur",
     revalidateOn: "change",
   })
@@ -59,7 +59,7 @@ For controlled components where `{@attach}` does not apply, pass `field.onChange
   import Select from "./Select.svelte"
 
   const role = createField({
-    validate: (value) => value ? null : "Select a role.",
+    validate: (value) => (value ? null : "Select a role."),
     validateOn: "blur",
     revalidateOn: "change",
   })

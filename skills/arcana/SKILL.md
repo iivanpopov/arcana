@@ -22,7 +22,7 @@ If the CLI is unavailable, read the matching section of `node_modules/@iivanpopo
 
 When you need to fork or customize a spell or helper inside the project (or without installing the package via `pnpm dlx @iivanpopov/arcana source <id>`):
 
-1. Run `pnpm exec arcana source <id>` to print the TypeScript source to stdout, or `pnpm exec arcana source --list` to list available IDs and filenames.
+1. Run `pnpm exec arcana source <id>` to print the TypeScript source to stdout, or `pnpm exec arcana source` to list available IDs and filenames.
 2. Save the output using the filename extension shown in the first-line `// file:` comment (`.svelte.ts` for runes, `.ts` for plain helpers).
 3. If the header lists `// uses: ...`, keep the `"@iivanpopov/arcana"` import or fetch those IDs with `arcana source <id>` and adjust the import path.
 

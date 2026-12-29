@@ -1,6 +1,6 @@
 import { flushSync } from "svelte"
 import * as v from "valibot"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { expect, it, vi } from "vite-plus/test"
 
 import type { StandardSchema } from "./createField.svelte.ts"
 import { createField } from "./createField.svelte.ts"
@@ -358,35 +358,33 @@ it("Should revalidate on blur after manual error when revalidateOn is blur", asy
 const ELEMENT_TAGS = ["INPUT", "TEXTAREA", "SELECT", "BUTTON"]
 
 ELEMENT_TAGS.forEach((tag) => {
-  describe(`attach (${tag})`, () => {
-    it("Should bind element, listen to blur, and clean up on detach", async () => {
-      const node = new FakeElement(tag) as unknown as HTMLElement & {
-        focus: ReturnType<typeof vi.fn>
-      }
-      const field = createField({
-        schema: valibotNameSchema,
-        validateOn: "blur",
-      })
-
-      const cleanup = field.attach(node)
-
-      expect(field.el).toBe(node)
-
-      node.dispatchEvent(new Event("blur"))
-      await Promise.resolve()
-
-      expect(field.isTouched).toBe(true)
-      expect(field.error).toBe("Enter a name.")
-
-      cleanup?.()
-      expect(field.el).toBeUndefined()
-
-      field.clearError()
-      node.dispatchEvent(new Event("blur"))
-      await Promise.resolve()
-
-      expect(field.error).toBeUndefined()
+  it(`Should bind ${tag} element, listen to blur, and clean up on detach`, async () => {
+    const node = new FakeElement(tag) as unknown as HTMLElement & {
+      focus: ReturnType<typeof vi.fn>
+    }
+    const field = createField({
+      schema: valibotNameSchema,
+      validateOn: "blur",
     })
+
+    const cleanup = field.attach(node)
+
+    expect(field.el).toBe(node)
+
+    node.dispatchEvent(new Event("blur"))
+    await Promise.resolve()
+
+    expect(field.isTouched).toBe(true)
+    expect(field.error).toBe("Enter a name.")
+
+    cleanup?.()
+    expect(field.el).toBeUndefined()
+
+    field.clearError()
+    node.dispatchEvent(new Event("blur"))
+    await Promise.resolve()
+
+    expect(field.error).toBeUndefined()
   })
 })
 

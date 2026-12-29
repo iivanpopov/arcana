@@ -41,7 +41,7 @@ jobs:
           bun-version: "1.5.0"
 
       - name: Verify checks and tests
-        run: pnpm check && pnpm typecheck && pnpm test
+        run: pnpm check && pnpm typecheck && pnpm build && pnpm test
 
       - name: Create Release PR or Publish
         uses: changesets/action@v2
