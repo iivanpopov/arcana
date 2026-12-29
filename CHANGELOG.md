@@ -1,5 +1,11 @@
 # @iivanpopov/arcana
 
+## 0.3.1
+
+### Patch Changes
+
+- [#10](https://github.com/iivanpopov/arcana/pull/10) [`fdae862`](https://github.com/iivanpopov/arcana/commit/fdae862f7dac455a36c4c118a2fa491b7d8d70fa) Thanks [@iivanpopov](https://github.com/iivanpopov)! - Simplify `arcana source` by removing the redundant `-l`/`--list` flag (use `arcana source` to list exports and `arcana source <id>` to print source), update the bundled `@iivanpopov/guidance` dependency to `0.5.0`, and refresh the skill instructions and CLI tests.
+
 ## 0.3.0
 
 ### Minor Changes
