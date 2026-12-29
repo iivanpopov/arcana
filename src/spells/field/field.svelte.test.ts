@@ -15,10 +15,10 @@ class FakeElement extends EventTarget {
   }
 }
 
-const createDeferred = <T>() => {
-  let resolve!: (value: T) => void
+const createDeferred = <Value>() => {
+  let resolve!: (value: Value) => void
   let reject!: (reason?: unknown) => void
-  const promise = new Promise<T>((_resolve, _reject) => {
+  const promise = new Promise<Value>((_resolve, _reject) => {
     resolve = _resolve
     reject = _reject
   })
@@ -567,4 +567,37 @@ it("Should not track reactive state when calling reset inside $effect", () => {
   expect(field.error).toBeUndefined()
 
   cleanup()
+})
+
+it("Should support detached method references", async () => {
+  const node = new FakeElement("INPUT") as unknown as HTMLElement & {
+    focus: ReturnType<typeof vi.fn>
+  }
+  const field = createField({ schema: valibotNameSchema })
+  const { attach, validate, setError, clearError, touch, reset, focus } = field
+  const cleanup = attach(node)
+
+  touch()
+  expect(field.isTouched).toBe(true)
+
+  setError("Server error")
+  expect(field.error).toBe("Server error")
+
+  clearError()
+  expect(field.error).toBeUndefined()
+
+  await validate({ focus: true })
+  expect(field.error).toBe("Enter a name.")
+  expect(node.focus).toHaveBeenCalledOnce()
+
+  focus({ preventScroll: true })
+  expect(node.focus).toHaveBeenLastCalledWith({ preventScroll: true })
+
+  reset("Beta")
+  expect(field.value).toBe("Beta")
+  expect(field.initialValue).toBe("Beta")
+  expect(field.error).toBeUndefined()
+  expect(field.isTouched).toBe(false)
+
+  cleanup?.()
 })

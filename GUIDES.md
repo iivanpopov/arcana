@@ -29,7 +29,7 @@ Use the following categories to group related tasks. A new category only needs a
 
 Use a `svelte` fence for complete components so tests compile them for client and server.
 Explain the inferred result and show the public `Create*Result` type when readers need an explicit annotation.
-Use relative Markdown links to sibling `guide.md` files. The build converts them to handbook links and CLI commands.
+Use `{{ GUIDE_REF("<id>") }}` to reference another guide. The build checks that the target exists and renders handbook links and CLI commands.
 
 Use `{{ SIGNATURE("createField") }}` to include a public function signature. The build reads the types from `src/index.ts`.
 Reserve JSDoc for `@deprecated` with a migration hint.

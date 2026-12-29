@@ -89,4 +89,4 @@ A new validation also supersedes the previous run. Forward the supplied `signal`
 
 ## Related
 
-For saving drafts after typing pauses, see [createDebounce](../debounce/guide.md).
+For saving drafts after typing pauses, see {{ GUIDE_REF("debounce") }}.

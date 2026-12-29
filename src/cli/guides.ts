@@ -39,15 +39,7 @@ export const buildGuides = (root: string, exportNames: string[]) => {
     const category = (Bun.YAML.parse(header[1]) as { category?: unknown } | null)?.category
     if (typeof category !== "string") throw new TypeError(`Missing category in ${file}`)
 
-    // Keep source links clickable on GitHub. Guidance validates the targets for the CLI.
-    const linked = mapProse(markdown, (prose) =>
-      prose.replaceAll(/\[[^\]\n]+\]\((\.{1,2}\/[^)\n]*guide\.md)\)/g, (_, href) => {
-        const target = path.resolve(path.dirname(file), href)
-        if (!sourcesByPath.has(target)) throw new Error(`Unknown guide "${href}" in ${file}`)
-        return `{{ GUIDE_REF("${sourcesByPath.get(target)}") }}`
-      }),
-    )
-    sources.push({ id, category, markdown: linked })
+    sources.push({ id, category, markdown })
   }
 
   const data = catalog(sources, { macros: { SIGNATURE: createSignature(root) } })
