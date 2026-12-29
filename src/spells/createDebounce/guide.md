@@ -1,5 +1,5 @@
 ---
-name: debounce
+name: createDebounce
 category: utilities
 description: Delay a callback with reactive isPending state, run(), cancel(), and flush().
 keywords: [debounce, delay, timer, autosave, callback, pending, run, cancel, flush, spell, spells]
@@ -34,25 +34,20 @@ Use `createDebounce()` to run a callback once after repeated calls stop. The cal
 
 ## API
 
+The delay defaults to 300 milliseconds and is read once; later changes are ignored.
+TypeScript infers the callback arguments. An explicit result type for this example is `CreateDebounce<[text: string]>`, available via `import type`.
+
 {{ SIGNATURE("createDebounce") }}
-
-The delay defaults to 300 milliseconds.
-TypeScript infers the callback arguments. An explicit result type for this example is `CreateDebounceResult<[text: string]>`, available via `import type`.
-
-- `run(...args)` schedules a call, replacing the previous timer and arguments.
-- `isPending` is true while the timer is active. It becomes false before the callback starts.
-- `cancel()` clears the pending call and its arguments.
-- `flush()` runs the pending call immediately. It does nothing when idle.
 
 ## Patterns
 
-Flush on blur to save the last edit when focus moves away. You can pass the methods directly to event handlers without wrapping them.
+Flush on blur to save the last edit when focus moves away. You can pass `cancel` and `flush` directly as callbacks without wrapping them.
 On component teardown, return `save.cancel` from an effect to discard pending work, or `save.flush` to commit it.
 
 ## Anti-patterns
 
 Creating a new debouncer inside `oninput` gives each keystroke its own timer. Every edit ends up running the callback.
-Create one instance per input during component initialization and call its `run` method on each event.
+Create one instance per input during component initialization and call `run` on each event.
 
 ## Caveats
 
@@ -61,4 +56,4 @@ Track the operation separately if the UI needs to show network activity.
 
 ## Related
 
-To delay updates to a reactive value, see {{ GUIDE_REF("debounced") }}.
+To delay updates to a reactive value, see {{ GUIDE_REF("createDebounced") }}.

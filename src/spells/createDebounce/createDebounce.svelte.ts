@@ -1,20 +1,23 @@
-export interface CreateDebounceResult<Args extends unknown[] = []> {
+export interface CreateDebounce<Args extends unknown[] = []> {
+  /** True while the timer is active. Becomes false before the callback starts. */
   readonly isPending: boolean
+  /** Schedules a call, replacing the previous timer and arguments. */
   run: (...args: Args) => void
+  /** Clears the pending call and its arguments. */
   cancel: () => void
+  /** Runs the pending call immediately. Does nothing when idle. */
   flush: () => void
 }
 
 export const createDebounce = <Args extends unknown[] = []>(
   callback: (...args: Args) => unknown,
   delay = 300,
-): CreateDebounceResult<Args> => {
+): CreateDebounce<Args> => {
   let isPending = $state(false)
   let timeoutId: ReturnType<typeof setTimeout> | undefined
   let pendingArgs: Args | undefined
 
   const clearTimer = () => {
-    if (timeoutId === undefined) return
     clearTimeout(timeoutId)
     timeoutId = undefined
   }

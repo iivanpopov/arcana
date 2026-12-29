@@ -1,2 +1,2 @@
-export * from "./has-touch/has-touch.ts"
-export * from "./is-mobile/is-mobile.ts"
+export * from "./hasTouch/hasTouch.ts"
+export * from "./isMobile/isMobile.ts"

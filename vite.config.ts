@@ -14,8 +14,15 @@ export default defineConfig({
     exclude: ["src/cli/**"],
   },
   fmt: oxfmt(),
-  lint: oxlint({
-    vitePlus: true,
-    vitest: true,
-  }),
+  lint: oxlint(
+    {
+      vitePlus: true,
+      vitest: true,
+    },
+    {
+      rules: {
+        "unicorn/filename-case": ["error", { cases: { camelCase: true, pascalCase: true } }],
+      },
+    },
+  ),
 })

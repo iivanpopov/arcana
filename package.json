@@ -3,12 +3,9 @@
   "version": "0.2.1",
   "description": "Reactive spells and helper functions for Svelte 5",
   "keywords": [
-    "field",
-    "form",
     "helpers",
     "runes",
     "spells",
-    "standard-schema",
     "svelte",
     "svelte5",
     "utilities"
@@ -61,7 +58,7 @@
   "devDependencies": {
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.2.0",
-    "@iivanpopov/guidance": "^0.3.0",
+    "@iivanpopov/guidance": "^0.4.0",
     "@iivanpopov/lefthook": "^0.1.0",
     "@iivanpopov/oxfmt": "^0.1.0",
     "@iivanpopov/oxlint": "^0.1.2",

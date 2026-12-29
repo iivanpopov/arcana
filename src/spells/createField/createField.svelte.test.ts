@@ -2,8 +2,8 @@ import { flushSync } from "svelte"
 import * as v from "valibot"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import type { StandardSchema } from "./field.svelte.ts"
-import { createField } from "./field.svelte.ts"
+import type { StandardSchema } from "./createField.svelte.ts"
+import { createField } from "./createField.svelte.ts"
 
 class FakeElement extends EventTarget {
   readonly tagName: string
@@ -600,4 +600,35 @@ it("Should support detached method references", async () => {
   expect(field.isTouched).toBe(false)
 
   cleanup?.()
+})
+
+it("Should support detached onChange and focusable non-DOM controls", async () => {
+  const control = { focus: vi.fn<(options?: FocusOptions) => void>() }
+  const field = createField<string, string, typeof control>({
+    schema: valibotNameSchema,
+    validateOn: "blur",
+    revalidateOn: "change",
+  })
+  const { onChange, onBlur } = field
+  field.el = control
+
+  onBlur()
+  await Promise.resolve()
+  expect(field.isTouched).toBe(true)
+  expect(field.error).toBe("Enter a name.")
+
+  onChange("Alice")
+  await Promise.resolve()
+  expect(field.value).toBe("Alice")
+  expect(field.error).toBeUndefined()
+
+  onChange("   ")
+  await Promise.resolve()
+  expect(field.error).toBe("Enter a name.")
+
+  await field.validate({ focus: true })
+  expect(control.focus).toHaveBeenCalledOnce()
+
+  field.focus({ preventScroll: true })
+  expect(control.focus).toHaveBeenLastCalledWith({ preventScroll: true })
 })

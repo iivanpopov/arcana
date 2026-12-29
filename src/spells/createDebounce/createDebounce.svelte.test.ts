@@ -1,7 +1,7 @@
 import { flushSync } from "svelte"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { createDebounce } from "./debounce.svelte.ts"
+import { createDebounce } from "./createDebounce.svelte.ts"
 
 const DEFAULT_DELAY_MS = 300
 const CUSTOM_DELAY_MS = 500

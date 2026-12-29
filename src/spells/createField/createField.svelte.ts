@@ -16,6 +16,7 @@ export type StandardSchemaResult<Output> =
       readonly issues: readonly StandardSchemaIssue[]
     }
 
+/** @ignore */
 export interface StandardSchema<Input = unknown, Output = Input> {
   readonly "~standard": {
     readonly version?: 1
@@ -57,40 +58,66 @@ export type FieldValidationResult<Output = string> =
       readonly errors: readonly string[]
     }
 
-export interface FieldErrorOptions {
+export interface FieldFocusOptions {
   focus?: boolean
 }
 
 export type FieldOptions<Value = string, Output = Value> = (string extends Value
   ? { initialValue?: Value }
   : { initialValue: Value }) & {
+  /** Standard Schema V1 adapter. Runs before `validate`. */
   schema?: StandardSchema<Value, Output>
+  /** Custom sync or async validator receiving the parsed output and an `AbortSignal`. */
   validate?: FieldValidator<Output>
+  /** Initial validation trigger (`"blur"` or `"change"`). Omit for manual validation. */
   validateOn?: FieldValidateEvent
+  /** Additional trigger used after validation or an error (`"blur"` or `"change"`). */
   revalidateOn?: FieldValidateEvent
 }
 
-export interface CreateFieldResult<
+export interface CreateField<
   Value = string,
   Output = Value,
-  Element extends HTMLElement = HTMLElement,
+  Element extends { focus: (options?: FocusOptions) => void } = HTMLElement,
 > {
+  /** Current input value. */
   value: Value
+  /** Baseline value compared by `isDirty` using `Object.is`. */
   readonly initialValue: Value
+  /** All current validation error messages. */
   readonly errors: readonly string[]
+  /** First validation error message, if any. */
   readonly error: string | undefined
+  /** True when `value` differs from `initialValue` under `Object.is`. */
   readonly isDirty: boolean
+  /** True after blur or `touch()`. */
   readonly isTouched: boolean
+  /** True when `errors` is non-empty. */
   readonly isInvalid: boolean
+  /** True while async validation is running. */
   readonly isValidating: boolean
+  /** Attached DOM element or focusable component reference. */
   el: Element | undefined
-  attach: Attachment<Element>
+  /** Svelte attachment that stores the element in `el` and tracks blur. */
+  attach: Attachment<Element extends EventTarget ? Element : HTMLElement>
+  /** Updates `value`, cancels pending validation, and runs change validation or clears errors. */
+  onChange: (nextValue: Value) => void
+  /** Blur handler that marks the field touched and runs blur validation when configured. */
   onBlur: () => void
-  validate: (options?: FieldErrorOptions) => Promise<FieldValidationResult<Output>>
-  setError: (error: string | readonly string[], options?: FieldErrorOptions) => void
+  /** Runs schema and custom validation, returning a discriminated result. */
+  validate: (options?: FieldFocusOptions) => Promise<FieldValidationResult<Output>>
+  /** Sets one or more errors; empty strings or arrays clear errors. */
+  setError: (error: string | readonly string[], options?: FieldFocusOptions) => void
+  /** Clears all current errors. */
   clearError: () => void
+  /** Marks the field as touched. */
   touch: () => void
+  /**
+   * Restores the baseline, clears errors and touched state, and aborts validation. Pass a value to
+   * set a new baseline.
+   */
   reset: (nextValue?: Value) => void
+  /** Focuses the attached element. */
   focus: (options?: FocusOptions) => void
 }
 
@@ -103,10 +130,10 @@ const normalizeErrors = (input: FieldValidatorResult): string[] => {
 export const createField = <
   Value = string,
   Output = Value,
-  Element extends HTMLElement = HTMLElement,
+  Element extends { focus: (options?: FocusOptions) => void } = HTMLElement,
 >(
   options: FieldOptions<Value, Output> = {} as FieldOptions<Value, Output>,
-): CreateFieldResult<Value, Output, Element> => {
+): CreateField<Value, Output, Element> => {
   const { schema, validate: validateFn, validateOn, revalidateOn } = options
   const start = ("initialValue" in options ? options.initialValue : "") as Value
 
@@ -145,7 +172,7 @@ export const createField = <
     (revalidateOn === event && (hasValidated || untrack(() => errors.length > 0)))
 
   const validate = async (
-    validateOptions?: FieldErrorOptions,
+    validateOptions?: FieldFocusOptions,
   ): Promise<FieldValidationResult<Output>> => {
     cancelValidation()
 
@@ -208,17 +235,36 @@ export const createField = <
     }
   }
 
+  const onChange = (nextValue: Value) => {
+    if (
+      Object.is(
+        untrack(() => value),
+        nextValue,
+      )
+    ) {
+      return
+    }
+    value = nextValue
+    cancelValidation()
+    if (shouldValidate("change")) {
+      void validate()
+      return
+    }
+    clearError()
+  }
+
   const onBlur = () => {
     isTouched = true
     if (shouldValidate("blur")) void validate()
   }
 
-  const attach: Attachment<Element> = (node) => {
-    el = node
+  const attach: Attachment<Element extends EventTarget ? Element : HTMLElement> = (node) => {
+    const element = node as unknown as Element
+    el = element
     node.addEventListener("blur", onBlur)
     return () => {
       node.removeEventListener("blur", onBlur)
-      if (el === node) el = undefined
+      if (el === element) el = undefined
     }
   }
 
@@ -227,21 +273,7 @@ export const createField = <
       return value
     },
     set value(nextValue) {
-      if (
-        Object.is(
-          untrack(() => value),
-          nextValue,
-        )
-      ) {
-        return
-      }
-      value = nextValue
-      cancelValidation()
-      if (shouldValidate("change")) {
-        void validate()
-        return
-      }
-      clearError()
+      onChange(nextValue)
     },
     get initialValue() {
       return initialValue
@@ -271,6 +303,7 @@ export const createField = <
       el = nextEl
     },
     attach,
+    onChange,
     onBlur,
     validate,
     setError(nextError, errorOptions) {

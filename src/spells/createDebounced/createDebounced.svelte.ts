@@ -1,23 +1,26 @@
 import { untrack } from "svelte"
 
-export interface CreateDebouncedResult<Value> {
+export interface CreateDebounced<Value> {
+  /** Starts with the initial getter value and updates after changes pause. */
   readonly current: Value
+  /** True while an update is scheduled. */
   readonly isPending: boolean
+  /** Clears the timer and keeps the last committed value. */
   cancel: () => void
+  /** Reads the latest getter value and commits it immediately. */
   flush: () => void
 }
 
 export const createDebounced = <Value>(
   getter: () => Value,
   delay = 300,
-): CreateDebouncedResult<Value> => {
+): CreateDebounced<Value> => {
   let current = $state(untrack(getter))
   let isPending = $state(false)
   let timeoutId: ReturnType<typeof setTimeout> | undefined
   let hasPending = false
 
   const clearTimer = () => {
-    if (timeoutId === undefined) return
     clearTimeout(timeoutId)
     timeoutId = undefined
   }
