@@ -25,7 +25,7 @@ it("Should find every public export by name and link it in the handbook", () => 
 })
 
 it("Should render cross-links for each format", () => {
-  expect(docs.retrieve("has-touch")).toContain("arcana docs retrieve is-mobile")
+  expect(docs.retrieve("hasTouch")).toContain("arcana docs retrieve isMobile")
   expect(book).toContain("For phone identification, see [isMobile](#ismobile).")
   expect(book).not.toContain("GUIDE_REF")
 })
@@ -64,10 +64,23 @@ it("Should expand signatures in the CLI and handbook for every public export", (
   expect(book).not.toContain("{{ SIGNATURE(")
 })
 
-it("Should use public result types in generated signatures", () => {
+it("Should include referenced types and JSDoc in generated signatures", () => {
   const signature = createSignature(".")
-  expect(signature(["createField"])).toContain("CreateFieldResult<")
-  expect(signature(["createDebounce"])).toContain("CreateDebounceResult<Args>")
+  const field = signature(["createField"])
+  expect(field).toContain("CreateField<")
+  expect(field).toContain("type FieldOptions<")
+  expect(field).toContain("interface CreateField<")
+  expect(field).toContain("type FieldValidationResult<")
+  expect(field).toContain("type FieldValidateEvent")
+  expect(field).toContain("/** Initial validation trigger")
+  expect(field).not.toContain("interface StandardSchema<")
+  expect(field).not.toContain("StandardSchemaIssue")
+  expect(field).not.toContain("interface Focusable")
+  expect(field).toContain("Element extends { focus: (options?: FocusOptions) => void }")
+  const debounce = signature(["createDebounce"])
+  expect(debounce).toContain("CreateDebounce<Args>")
+  expect(debounce).toContain("interface CreateDebounce<")
+  expect(debounce).toContain("/** Schedules a call")
   expect(signature(["hasTouch"])).toContain("hasTouch(): boolean")
   expect(() => signature(["Field"])).toThrow("Unknown callable export")
 })

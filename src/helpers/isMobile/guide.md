@@ -1,5 +1,5 @@
 ---
-name: is-mobile
+name: isMobile
 category: browser
 description: Estimate whether a browser identifies as a phone with isMobile().
 keywords:
@@ -74,4 +74,4 @@ Without browser information or a supplied user agent, the function returns `fals
 
 ## Related
 
-For touch support, see {{ GUIDE_REF("has-touch") }}.
+For touch support, see {{ GUIDE_REF("hasTouch") }}.

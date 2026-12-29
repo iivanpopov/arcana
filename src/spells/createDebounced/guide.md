@@ -1,5 +1,5 @@
 ---
-name: debounced
+name: createDebounced
 category: utilities
 description: Delay a reactive getter value with isPending state, cancel(), and flush().
 keywords:
@@ -29,15 +29,10 @@ Use `createDebounced()` to keep an input responsive while delaying updates to th
 
 ## API
 
+The delay defaults to 300 milliseconds and is read once; later changes are ignored.
+The getter determines the result type. For a string getter, import `CreateDebounced<string>` as a type when an explicit annotation is useful.
+
 {{ SIGNATURE("createDebounced") }}
-
-The delay defaults to 300 milliseconds.
-The getter determines the result type. For a string getter, import `CreateDebouncedResult<string>` as a type when an explicit annotation is useful.
-
-- `current` starts with the initial getter value and updates after changes pause.
-- `isPending` is true while an update is scheduled.
-- `cancel()` clears the timer and keeps the last committed value.
-- `flush()` reads the latest getter value and commits it immediately.
 
 ## Patterns
 
@@ -55,4 +50,4 @@ The spell compares values with `Object.is`. Returning to the committed value can
 
 ## Related
 
-To delay a callback with arguments, see {{ GUIDE_REF("debounce") }}.
+To delay a callback with arguments, see {{ GUIDE_REF("createDebounce") }}.

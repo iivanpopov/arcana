@@ -1,8 +1,8 @@
 import { flushSync } from "svelte"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import type { CreateDebouncedResult } from "./debounced.svelte.ts"
-import { createDebounced } from "./debounced.svelte.ts"
+import type { CreateDebounced } from "./createDebounced.svelte.ts"
+import { createDebounced } from "./createDebounced.svelte.ts"
 
 const DELAY_MS = 300
 
@@ -16,7 +16,7 @@ afterEach(() => {
 
 it("Should update current value after delay and track isPending", () => {
   let source = $state("a")
-  let debounced!: CreateDebouncedResult<string>
+  let debounced!: CreateDebounced<string>
 
   const cleanup = $effect.root(() => {
     debounced = createDebounced(() => source, DELAY_MS)
@@ -49,7 +49,7 @@ it("Should update current value after delay and track isPending", () => {
 
 it("Should cancel pending update when source reverts to current value", () => {
   let source = $state("alpha")
-  let debounced!: CreateDebouncedResult<string>
+  let debounced!: CreateDebounced<string>
 
   const cleanup = $effect.root(() => {
     debounced = createDebounced(() => source, DELAY_MS)
@@ -72,7 +72,7 @@ it("Should cancel pending update when source reverts to current value", () => {
 
 it("Should support cancel and flush with detached references", () => {
   let source = $state(1)
-  let debounced!: CreateDebouncedResult<number>
+  let debounced!: CreateDebounced<number>
 
   const cleanup = $effect.root(() => {
     debounced = createDebounced(() => source, DELAY_MS)
@@ -102,7 +102,7 @@ it("Should support cancel and flush with detached references", () => {
 
 it("Should clear pending update on effect teardown", () => {
   let source = $state("initial")
-  let debounced!: CreateDebouncedResult<string>
+  let debounced!: CreateDebounced<string>
 
   const cleanup = $effect.root(() => {
     debounced = createDebounced(() => source, DELAY_MS)

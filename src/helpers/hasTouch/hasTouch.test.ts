@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { hasTouch } from "./has-touch.ts"
+import { hasTouch } from "./hasTouch.ts"
 
 afterEach(() => {
   vi.unstubAllGlobals()

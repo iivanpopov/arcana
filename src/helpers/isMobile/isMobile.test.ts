@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { isMobile } from "./is-mobile.ts"
+import { isMobile } from "./isMobile.ts"
 
 afterEach(() => {
   vi.unstubAllGlobals()

@@ -1,5 +1,5 @@
 ---
-name: has-touch
+name: hasTouch
 category: browser
 description: Check whether a device supports touch input with hasTouch().
 keywords: [hastouch, touchscreen, gesture, swipe, pointer, coarse, device, ssr, helper, helpers]
@@ -49,4 +49,4 @@ If a hint would change the initial markup, check touch support after mounting.
 
 ## Related
 
-For phone identification, see {{ GUIDE_REF("is-mobile") }}.
+For phone identification, see {{ GUIDE_REF("isMobile") }}.

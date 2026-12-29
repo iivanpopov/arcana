@@ -19,8 +19,8 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0
       '@iivanpopov/guidance':
-        specifier: ^0.3.0
-        version: 0.3.0
+        specifier: ^0.4.0
+        version: 0.4.0
       '@iivanpopov/lefthook':
         specifier: ^0.1.0
         version: 0.1.0(lefthook@2.3.3)
@@ -164,8 +164,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@iivanpopov/guidance@0.3.0':
-    resolution: {integrity: sha512-H/9ohn4uMc+Fb/6hNhc3dE3hqSF4ts18ummPPEAEAUAltM21DbL9cyklycTw+fQsBLSgPiEdF23AcxNqBriSlg==}
+  '@iivanpopov/guidance@0.4.0':
+    resolution: {integrity: sha512-VHeyTJEit6sD2wXLnoieu5dnFkFsEIF1WNbUU4oxvM5EpfJtWSS25qR4avZWjyVo4aj3L346v0PKagnWySlGgg==}
     engines: {bun: '>=1.5.0'}
 
   '@iivanpopov/lefthook@0.1.0':
@@ -1820,7 +1820,7 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@iivanpopov/guidance@0.3.0': {}
+  '@iivanpopov/guidance@0.4.0': {}
 
   '@iivanpopov/lefthook@0.1.0(lefthook@2.3.3)':
     optionalDependencies:
