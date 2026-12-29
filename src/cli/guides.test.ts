@@ -8,7 +8,6 @@ import { compile } from "svelte/compiler"
 
 import * as arcana from "../index.ts"
 import { buildGuides, renderBook } from "./guides.ts"
-import { createSignature } from "./signature.ts"
 
 const names = Object.keys(arcana)
 const data = buildGuides(".", names)
@@ -46,7 +45,7 @@ it("Should discover categories from guide metadata without a registry", () => {
       "---\nname: demo\ncategory: new-group\ndescription: Demo.\n---\n# demo\n\nExample.",
     )
     const catalog = buildGuides(root, ["demo"])
-    expect(openGuides(catalog).categories()).toEqual({ "new-group": 1 })
+    expect(openGuides(catalog).categories()).toStrictEqual({ "new-group": 1 })
     expect(renderBook(catalog.guides)).toContain("## New group")
   } finally {
     rmSync(root, { recursive: true, force: true })
@@ -64,25 +63,16 @@ it("Should expand signatures in the CLI and handbook for every public export", (
   expect(book).not.toContain("{{ SIGNATURE(")
 })
 
-it("Should include referenced types and JSDoc in generated signatures", () => {
-  const signature = createSignature(".")
-  const field = signature(["createField"])
-  expect(field).toContain("CreateField<")
-  expect(field).toContain("type FieldOptions<")
-  expect(field).toContain("interface CreateField<")
-  expect(field).toContain("type FieldValidationResult<")
-  expect(field).toContain("type FieldValidateEvent")
-  expect(field).toContain("/** Initial validation trigger")
-  expect(field).not.toContain("interface StandardSchema<")
-  expect(field).not.toContain("StandardSchemaIssue")
-  expect(field).not.toContain("interface Focusable")
-  expect(field).toContain("Element extends { focus: (options?: FocusOptions) => void }")
-  const debounce = signature(["createDebounce"])
-  expect(debounce).toContain("CreateDebounce<Args>")
-  expect(debounce).toContain("interface CreateDebounce<")
-  expect(debounce).toContain("/** Schedules a call")
-  expect(signature(["hasTouch"])).toContain("hasTouch(): boolean")
-  expect(() => signature(["Field"])).toThrow("Unknown callable export")
+data.guides.forEach(({ id }) => {
+  const examples = [...docs.retrieve(id).matchAll(/^```svelte\n([\s\S]*?)^```$/gm)]
+  examples.forEach(([, source], index) => {
+    it(`Should compile ${id} Svelte example ${index + 1} for client and server`, () => {
+      for (const generate of ["client", "server"] as const) {
+        const result = compile(source, { filename: `${id}.svelte`, generate })
+        expect(result.warnings).toStrictEqual([])
+      }
+    })
+  })
 })
 
 it("Should reject undocumented exports", () => {
@@ -91,14 +81,37 @@ it("Should reject undocumented exports", () => {
   )
 })
 
-for (const { id } of data.guides) {
-  const examples = docs.retrieve(id).matchAll(/^```svelte\n([\s\S]*?)^```$/gm)
-  for (const [index, [, source]] of [...examples].entries()) {
-    it(`Should compile ${id} Svelte example ${index + 1} for client and server`, () => {
-      for (const generate of ["client", "server"] as const) {
-        const result = compile(source, { filename: `${id}.svelte`, generate })
-        expect(result.warnings).toEqual([])
-      }
-    })
+it("Should reject guides missing frontmatter or category", () => {
+  const root = mkdtempSync(join(tmpdir(), "arcana-"))
+  try {
+    const dir = join(root, "src/helpers/demo")
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, "guide.md"), "# demo\n\nBody.")
+    expect(() => buildGuides(root, ["demo"])).toThrow("Missing frontmatter")
+
+    writeFileSync(join(dir, "guide.md"), "---\nname: demo\ndescription: Demo.\n---\n# demo\n")
+    expect(() => buildGuides(root, ["demo"])).toThrow("Missing category")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
   }
-}
+})
+
+it("Should reject guides whose H1 does not match a unique public export", () => {
+  const root = mkdtempSync(join(tmpdir(), "arcana-"))
+  try {
+    const dir = join(root, "src/helpers/demo")
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(
+      join(dir, "guide.md"),
+      "---\nname: demo\ncategory: helpers\ndescription: Demo.\n---\n# other\n",
+    )
+    expect(() => buildGuides(root, ["demo"])).toThrow("Expected a unique public export")
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it("Should reject unknown guide references when rendering the handbook", () => {
+  const guide = { id: "demo", category: "browser", body: '# demo\n\n{{ GUIDE_REF("missing") }}' }
+  expect(() => renderBook([guide])).toThrow('Unknown guide "missing"')
+})

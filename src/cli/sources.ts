@@ -88,7 +88,7 @@ const rewriteLocalImports = (
     )
   }
 
-  let code = raw.replaceAll("\r\n", "\n")
+  let code = raw
   for (const { start, end, text } of replacements.toSorted((a, b) => b.start - a.start)) {
     code = code.slice(0, start) + text + code.slice(end)
   }
@@ -130,7 +130,7 @@ export const listSources = (sources: readonly SourceEntry[]) =>
 export const getSource = (sources: readonly SourceEntry[], id: string) => {
   const entry = sources.find((item) => item.id === id)
   if (!entry) {
-    throw new Error(`Unknown source "${id}". Run \`arcana source --list\` to see available IDs.`)
+    throw new Error(`Unknown source "${id}". Run \`arcana source\` to see available IDs.`)
   }
   return entry.code
 }

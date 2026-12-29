@@ -14,12 +14,19 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it("Should initialize as idle", () => {
+it("Should initialize as idle and default delay to 300ms", () => {
   const fn = vi.fn<(value: string) => void>()
   const debounced = createDebounce(fn)
 
   expect(debounced.isPending).toBe(false)
   expect(fn).not.toHaveBeenCalled()
+
+  debounced.run("default")
+  vi.advanceTimersByTime(DEFAULT_DELAY_MS - 1)
+  expect(fn).not.toHaveBeenCalled()
+  vi.advanceTimersByTime(1)
+  expect(fn).toHaveBeenCalledOnce()
+  expect(fn).toHaveBeenCalledWith("default")
 })
 
 it("Should invoke callback once with latest arguments after delay", () => {

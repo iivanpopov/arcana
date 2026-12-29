@@ -10,23 +10,18 @@ const names = Object.keys(arcana)
 const sources = buildSources(".", names)
 
 it("Should include every public export with its filename header", () => {
-  expect(JSON.parse(listSources(sources))).toEqual(
-    expect.arrayContaining(
-      names.map((id) => ({
-        id,
-        file: id.startsWith("create") ? `${id}.svelte.ts` : `${id}.ts`,
-      })),
-    ),
-  )
+  expect(JSON.parse(listSources(sources))).toStrictEqual([
+    { id: "hasTouch", file: "hasTouch.ts" },
+    { id: "isMobile", file: "isMobile.ts" },
+    { id: "createDebounce", file: "createDebounce.svelte.ts" },
+    { id: "createDebounced", file: "createDebounced.svelte.ts" },
+    { id: "createField", file: "createField.svelte.ts" },
+  ])
   for (const name of names) {
     const code = getSource(sources, name)
     expect(code).toStartWith(`// file: ${name}`)
     expect(code).not.toMatch(/from\s+["']\./)
   }
-})
-
-it("Should reject unknown source IDs", () => {
-  expect(() => getSource(sources, "missing")).toThrow('Unknown source "missing"')
 })
 
 it("Should rewrite imports of other public exports to the package specifier", () => {
@@ -56,6 +51,50 @@ it("Should rewrite imports of other public exports to the package specifier", ()
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+it("Should rewrite barrel imports and re-exports with multiple public dependencies", () => {
+  const root = mkdtempSync(join(tmpdir(), "arcana-source-"))
+  try {
+    const helpersDir = join(root, "src/helpers")
+    const touchDir = join(helpersDir, "hasTouch")
+    const mobileDir = join(helpersDir, "isMobile")
+    const deviceDir = join(root, "src/spells/createDevice")
+    mkdirSync(touchDir, { recursive: true })
+    mkdirSync(mobileDir, { recursive: true })
+    mkdirSync(deviceDir, { recursive: true })
+    writeFileSync(join(touchDir, "guide.md"), "")
+    writeFileSync(join(touchDir, "hasTouch.ts"), "export const hasTouch = () => false\n")
+    writeFileSync(join(mobileDir, "guide.md"), "")
+    writeFileSync(join(mobileDir, "isMobile.ts"), "export const isMobile = () => false\n")
+    writeFileSync(
+      join(helpersDir, "index.ts"),
+      'export * from "./hasTouch/hasTouch.ts"\nexport * from "./isMobile/isMobile.ts"\n',
+    )
+    writeFileSync(join(deviceDir, "guide.md"), "")
+    writeFileSync(
+      join(deviceDir, "createDevice.svelte.ts"),
+      [
+        'import { hasTouch } from "../../helpers/index.ts"',
+        'export { isMobile } from "../../helpers/index.ts"',
+        "export const createDevice = () => hasTouch()",
+      ].join("\n"),
+    )
+
+    const built = buildSources(root, ["hasTouch", "isMobile", "createDevice"])
+    const device = getSource(built, "createDevice")
+    expect(device).toStartWith(
+      '// file: createDevice.svelte.ts\n// uses: hasTouch, isMobile (import from "@iivanpopov/arcana" or run `arcana source <id>`)\n',
+    )
+    expect(device).toContain('import { hasTouch } from "@iivanpopov/arcana"')
+    expect(device).toContain('export { isMobile } from "@iivanpopov/arcana"')
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})
+
+it("Should reject unknown source IDs", () => {
+  expect(() => getSource(sources, "missing")).toThrow('Unknown source "missing"')
 })
 
 it("Should reject private local imports and missing source files", () => {

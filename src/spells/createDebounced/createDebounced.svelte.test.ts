@@ -14,7 +14,31 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-it("Should update current value after delay and track isPending", () => {
+it("Should initialize with the current getter value and default delay to 300ms", () => {
+  let source = $state("a")
+  let debounced!: CreateDebounced<string>
+
+  const cleanup = $effect.root(() => {
+    debounced = createDebounced(() => source)
+  })
+
+  flushSync()
+  expect(debounced.current).toBe("a")
+  expect(debounced.isPending).toBe(false)
+
+  source = "b"
+  flushSync()
+  vi.advanceTimersByTime(DELAY_MS - 1)
+  expect(debounced.current).toBe("a")
+
+  vi.advanceTimersByTime(1)
+  expect(debounced.current).toBe("b")
+  expect(debounced.isPending).toBe(false)
+
+  cleanup()
+})
+
+it("Should update current value after custom delay and track isPending", () => {
   let source = $state("a")
   let debounced!: CreateDebounced<string>
 
