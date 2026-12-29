@@ -41,7 +41,7 @@ The getter determines the result type. For a string getter, import `CreateDeboun
 
 ## Patterns
 
-Read `search.current` in markup or a derived expression. To commit the latest input when a user submits a search, call `search.flush()` before reading `search.current`. Both methods can be passed directly as callbacks.
+Read `search.current` in markup or a derived expression. To commit the latest input when a user submits a search, call `search.flush()` before reading `search.current`. Both `cancel` and `flush` can be passed directly as callbacks.
 
 ## Anti-patterns
 

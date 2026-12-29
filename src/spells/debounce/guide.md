@@ -46,13 +46,13 @@ TypeScript infers the callback arguments. An explicit result type for this examp
 
 ## Patterns
 
-Flush on blur to save the last edit when focus moves away. You can pass the methods directly to event handlers without wrapping them.
+Flush on blur to save the last edit when focus moves away. You can pass `cancel` and `flush` directly as callbacks without wrapping them.
 On component teardown, return `save.cancel` from an effect to discard pending work, or `save.flush` to commit it.
 
 ## Anti-patterns
 
 Creating a new debouncer inside `oninput` gives each keystroke its own timer. Every edit ends up running the callback.
-Create one instance per input during component initialization and call its `run` method on each event.
+Create one instance per input during component initialization and call `run` on each event.
 
 ## Caveats
 
