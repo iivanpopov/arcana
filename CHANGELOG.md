@@ -1,5 +1,11 @@
 # @iivanpopov/arcana
 
+## 0.4.0
+
+### Minor Changes
+
+- [#12](https://github.com/iivanpopov/arcana/pull/12) [`8993bbf`](https://github.com/iivanpopov/arcana/commit/8993bbfbea954023270943069f6a86d652db7b89) Thanks [@iivanpopov](https://github.com/iivanpopov)! - Breaking change for the 0.x API: remove the `isMobile()` helper, its guide, tests, and skill references.
+
 ## 0.3.1
 
 ### Patch Changes
