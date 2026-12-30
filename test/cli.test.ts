@@ -9,16 +9,12 @@ const runCli = (...args: string[]) =>
 
 it("Should list categories and guides from the built CLI", () => {
   expect(JSON.parse(runCli("docs", "list", "--categories"))).toStrictEqual({
-    browser: 2,
+    browser: 1,
     state: 1,
     utilities: 2,
   })
   expect(JSON.parse(runCli("docs", "list", "-c", "browser"))).toStrictEqual([
     { id: "hasTouch", description: "Check whether a device supports touch input with hasTouch()." },
-    {
-      id: "isMobile",
-      description: "Estimate whether a browser identifies as a phone with isMobile().",
-    },
   ])
 })
 
@@ -36,7 +32,6 @@ it("Should search and retrieve guides from the built CLI", () => {
 it("Should list and print copy-ready sources from the built CLI", () => {
   expect(JSON.parse(runCli("source"))).toStrictEqual([
     { id: "hasTouch", file: "hasTouch.ts" },
-    { id: "isMobile", file: "isMobile.ts" },
     { id: "createDebounce", file: "createDebounce.svelte.ts" },
     { id: "createDebounced", file: "createDebounced.svelte.ts" },
     { id: "createField", file: "createField.svelte.ts" },

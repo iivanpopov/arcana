@@ -30,5 +30,5 @@ When you need to fork or customize a spell or helper inside the project (or with
 
 - Import spells and helpers from `@iivanpopov/arcana`. Call a `create*` factory once for the state it owns. Read reactive properties where Svelte tracks them.
 - Use the signature and example in the retrieved guide. Prefer inference. For an explicit result type, use a type-only import such as `import type { CreateField } from "@iivanpopov/arcana"`.
-- Call helpers as ordinary functions. Choose `hasTouch()` for touch capability, `isMobile()` for a phone identification hint, and Svelte's `MediaQuery` for a reactive media condition.
+- Call helpers as ordinary functions. Choose `hasTouch()` for touch capability and Svelte's `MediaQuery` for a reactive media condition.
 - Check cleanup and server-rendering behavior in the guide. Verify the affected interaction with the project's type checker and tests.
