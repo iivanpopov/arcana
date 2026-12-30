@@ -24,8 +24,10 @@ it("Should find every public export by name and link it in the handbook", () => 
 })
 
 it("Should render cross-links for each format", () => {
-  expect(docs.retrieve("hasTouch")).toContain("arcana docs retrieve isMobile")
-  expect(book).toContain("For phone identification, see [isMobile](#ismobile).")
+  expect(docs.retrieve("createDebounce")).toContain("arcana docs retrieve createDebounced")
+  expect(book).toContain(
+    "To delay updates to a reactive value, see [createDebounced](#createdebounced).",
+  )
   expect(book).not.toContain("GUIDE_REF")
 })
 

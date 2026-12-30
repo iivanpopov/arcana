@@ -46,7 +46,3 @@ Keep the controls available. To identify a specific touch gesture, check `event.
 
 The result is `false` when touch information is unavailable, including during server rendering.
 If a hint would change the initial markup, check touch support after mounting.
-
-## Related
-
-For phone identification, see {{ GUIDE_REF("isMobile") }}.

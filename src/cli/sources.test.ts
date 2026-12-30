@@ -12,7 +12,6 @@ const sources = buildSources(".", names)
 it("Should include every public export with its filename header", () => {
   expect(JSON.parse(listSources(sources))).toStrictEqual([
     { id: "hasTouch", file: "hasTouch.ts" },
-    { id: "isMobile", file: "isMobile.ts" },
     { id: "createDebounce", file: "createDebounce.svelte.ts" },
     { id: "createDebounced", file: "createDebounced.svelte.ts" },
     { id: "createField", file: "createField.svelte.ts" },
